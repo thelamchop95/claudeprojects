@@ -182,7 +182,7 @@
 </main>
 
 <script>
-const STORAGE_KEY = "jobTrackerData_v3";
+const STORAGE_KEY = "jobTrackerData_v4";
 const STATUS_OPTIONS = ["Not Applied","Applied","Phone Screen","Interview","Offer","Rejected","Withdrawn","On Hold"];
 const CATEGORY_OPTIONS = ["Paid Media","Growth Marketing","Performance Marketing","AdTech Sales/AM"];
 const STATUS_COLORS = {
@@ -218,9 +218,6 @@ const seedTargets = [
 ["Meta","Paid Media/Growth","https://www.metacareers.com/jobs/","Filter: Marketing Science, Client Solutions Manager"],
 ["Amazon Ads","AdTech Sales/AM","https://www.amazon.jobs/en/teams/amazon-ads","Filter: Account Executive, Ads Sales"],
 ["DTC/Agency roles","Paid Media/Growth/Performance","https://www.linkedin.com/jobs/","Search: 'Paid Media Manager', 'Growth Marketing Manager', 'Performance Marketing Manager' NYC"],
-["Greenhouse aggregator","All","https://job-boards.greenhouse.io/","Check each target company's specific Greenhouse subdomain"],
-["Lever aggregator","All","https://jobs.lever.co/","Check each target company's specific Lever subdomain"],
-["Ashby aggregator","All","https://jobs.ashbyhq.com/","Mostly startups - check DTC/scaleup employers"],
 ].map(r=>({company:r[0],category:r[1],link:r[2],notes:r[3]}));
 
 const seedResumes = [
