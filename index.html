@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Job Search Tracker — Alex Lam</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#0f1117; --panel:#171a22; --panel2:#1d212b; --border:#2a2f3a;
+    --text:#e6e8ec; --muted:#8b93a3; --accent:#4f8cff; --accent2:#3a6fd1;
+    --green:#2ecc71; --yellow:#f1c40f; --red:#e74c3c; --gray:#5a6273;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);}
+  header{padding:24px 32px;border-bottom:1px solid var(--border);}
+  header h1{margin:0 0 4px;font-size:20px;}
+  header p{margin:0;color:var(--muted);font-size:13px;}
+  nav{display:flex;gap:4px;padding:0 32px;border-bottom:1px solid var(--border);background:var(--panel);flex-wrap:wrap;}
+  nav button{background:none;border:none;color:var(--muted);padding:14px 16px;cursor:pointer;font-size:13px;font-weight:600;border-bottom:2px solid transparent;}
+  nav button.active{color:var(--text);border-bottom-color:var(--accent);}
+  main{padding:24px 32px;max-width:1600px;}
+  .tab{display:none;}
+  .tab.active{display:block;}
+  .toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
+  input[type=text], select{background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:6px;font-size:13px;}
+  input[type=text]{min-width:220px;}
+  button.btn{background:var(--accent);color:#fff;border:none;padding:8px 14px;border-radius:6px;font-size:13px;cursor:pointer;font-weight:600;}
+  button.btn.secondary{background:var(--panel2);border:1px solid var(--border);color:var(--text);}
+  .stats{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+  .stat{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px 16px;min-width:110px;}
+  .stat .n{font-size:22px;font-weight:700;}
+  .stat .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:8px;overflow:hidden;font-size:13px;}
+  th{background:var(--panel2);text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);border-bottom:1px solid var(--border);cursor:pointer;white-space:nowrap;}
+  td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top;}
+  tr:hover td{background:#1c202b;}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  .badge{display:inline-block;padding:3px 9px;border-radius:12px;font-size:11px;font-weight:700;color:#0f1117;}
+  textarea, .editable-select{width:100%;background:transparent;border:1px solid transparent;color:var(--text);font-family:inherit;font-size:13px;padding:4px;border-radius:4px;resize:vertical;}
+  textarea:hover, .editable-select:hover{border-color:var(--border);}
+  textarea:focus, .editable-select:focus{border-color:var(--accent);background:var(--panel2);outline:none;}
+  select.editable-select{cursor:pointer;}
+  .col-url{max-width:60px;}
+  .small{font-size:11px;color:var(--muted);}
+  .footer-note{margin-top:18px;font-size:12px;color:var(--muted);}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:18px;margin-bottom:14px;}
+  .card h3{margin:0 0 8px;font-size:15px;}
+  .card p{margin:4px 0;font-size:13px;color:#c7cbd4;}
+  .card ul{margin:6px 0;padding-left:20px;font-size:13px;color:#c7cbd4;}
+  code{background:var(--panel2);padding:2px 6px;border-radius:4px;font-size:12px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Job Search Tracker — Paid Media / Growth / Performance Marketing & AdTech Sales</h1>
+  <p>Owner: Alex Lam · Targets: Google, LinkedIn (Microsoft), Snap, Pinterest, Reddit, TikTok + agencies/DTC · Edits save automatically to this browser</p>
+</header>
+
+<nav>
+  <button data-tab="dashboard" class="active">Dashboard</button>
+  <button data-tab="pipeline">Pipeline</button>
+  <button data-tab="searchlog">Search Log</button>
+  <button data-tab="targets">Target Companies</button>
+  <button data-tab="contacts">Contacts</button>
+  <button data-tab="resumes">Resume Versions</button>
+</nav>
+
+<main>
+
+<!-- DASHBOARD -->
+<section class="tab active" id="tab-dashboard">
+  <div class="stats" id="dashboardStats"></div>
+  <div class="card">
+    <h3>How this works</h3>
+    <ul>
+      <li><b>Pipeline</b> — every role you're tracking, one row per job. Click Status or Notes cells to edit inline.</li>
+      <li><b>Search Log</b> — log each sweep across LinkedIn, Indeed, Greenhouse, Lever, Ashby, and target career pages so you don't duplicate searches.</li>
+      <li><b>Target Companies</b> — direct links to job boards for each priority employer.</li>
+      <li><b>Contacts</b> — recruiters, hiring managers, referrals, follow-up dates.</li>
+      <li><b>Resume Versions</b> — which resume/cover letter variant went to which application.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Recommended cadence</h3>
+    <ul>
+      <li><b>Daily (10–15 min):</b> check saved searches/job alerts on LinkedIn, Indeed; check Greenhouse/Lever/Ashby for the 6 priority platforms.</li>
+      <li><b>2x/week:</b> sweep target company career pages directly (Target Companies tab).</li>
+      <li><b>Weekly:</b> review Pipeline, follow up on anything "Applied" for 14+ days, update Search Log.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Resume</h3>
+    <p>Base resume (Performance Marketing): <a href="https://docs.google.com/document/d/13wIV5ZdxuJLBPWMToDbHA2cI_pHY7jOq/edit" target="_blank">Open in Google Docs →</a></p>
+    <p>See the <b>Resume Versions</b> tab to track tailored variants (e.g. the AdTech Sales/AM rewrite) and which version went to which application.</p>
+  </div>
+  <div class="card">
+    <h3>Data &amp; backup</h3>
+    <p>This page stores all edits in your browser's local storage — they persist on this device/browser only. Use <b>Export JSON</b> (Pipeline tab) to back up or move data to another device, and <b>Import JSON</b> to restore it.</p>
+  </div>
+</section>
+
+<!-- PIPELINE -->
+<section class="tab" id="tab-pipeline">
+  <div class="toolbar">
+    <input type="text" id="pipelineSearch" placeholder="Search company, role, notes...">
+    <select id="filterStatus"><option value="">All statuses</option></select>
+    <select id="filterCategory"><option value="">All categories</option></select>
+    <button class="btn secondary" id="addRowBtn">+ Add Role</button>
+    <button class="btn secondary" id="exportBtn">Export JSON</button>
+    <button class="btn secondary" id="importBtn">Import JSON</button>
+    <input type="file" id="importFile" accept=".json" style="display:none">
+  </div>
+  <table id="pipelineTable">
+    <thead>
+      <tr>
+        <th data-key="company">Company</th>
+        <th data-key="role">Role Title</th>
+        <th data-key="category">Category</th>
+        <th data-key="source">Source</th>
+        <th data-key="location">Location</th>
+        <th data-key="salary">Salary</th>
+        <th>URL</th>
+        <th data-key="dateFound">Found</th>
+        <th data-key="dateApplied">Applied</th>
+        <th data-key="status">Status</th>
+        <th data-key="resumeVersion">Resume</th>
+        <th data-key="contact">Referral/Contact</th>
+        <th data-key="nextAction">Next Action</th>
+        <th data-key="nextActionDate">Next Date</th>
+        <th data-key="notes">Notes</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <p class="footer-note">Click any Status, Resume, Notes, Next Action, or date cell to edit. Changes save instantly to this browser's local storage.</p>
+</section>
+
+<!-- SEARCH LOG -->
+<section class="tab" id="tab-searchlog">
+  <div class="toolbar">
+    <button class="btn secondary" id="addLogBtn">+ Add Log Entry</button>
+  </div>
+  <table id="logTable">
+    <thead><tr><th>Date</th><th>Platform Searched</th><th>Search Terms Used</th><th># New Roles</th><th>Added to Pipeline</th><th>Notes</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<!-- TARGET COMPANIES -->
+<section class="tab" id="tab-targets">
+  <table id="targetsTable">
+    <thead><tr><th>Company</th><th>Category</th><th>Direct Job Board Link</th><th>Notes</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<!-- CONTACTS -->
+<section class="tab" id="tab-contacts">
+  <div class="toolbar">
+    <button class="btn secondary" id="addContactBtn">+ Add Contact</button>
+  </div>
+  <table id="contactsTable">
+    <thead><tr><th>Name</th><th>Company</th><th>Role/Title</th><th>Relationship</th><th>Email/LinkedIn</th><th>Last Contact</th><th>Follow-up</th><th>Notes</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<!-- RESUME VERSIONS -->
+<section class="tab" id="tab-resumes">
+  <div class="toolbar">
+    <button class="btn secondary" id="addResumeBtn">+ Add Version</button>
+  </div>
+  <table id="resumesTable">
+    <thead><tr><th>Version Name</th><th>Target Role Type</th><th>File Location/Link</th><th>Key Tailoring Notes</th><th>Date Created</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+</main>
+
+<script>
+const STORAGE_KEY = "jobTrackerData_v3";
+const STATUS_OPTIONS = ["Not Applied","Applied","Phone Screen","Interview","Offer","Rejected","Withdrawn","On Hold"];
+const CATEGORY_OPTIONS = ["Paid Media","Growth Marketing","Performance Marketing","AdTech Sales/AM"];
+const STATUS_COLORS = {
+  "Not Applied":"#5a6273","Applied":"#4f8cff","Phone Screen":"#9b59b6","Interview":"#f1c40f",
+  "Offer":"#2ecc71","Rejected":"#e74c3c","Withdrawn":"#7f8c8d","On Hold":"#e67e22"
+};
+
+const seedPipeline = [
+["Google","Senior Programmatic Account Executive, LCS","AdTech Sales/AM","Google Careers","Chicago, IL / New York, NY","$138K-$200K + bonus + equity","https://www.google.com/about/careers/applications/jobs/results/114308969693881030-senior-programmatic-account-executive-large-customer-sales","2026-06-23","","Not Applied","","","Strong fit - programmatic + AM background","",""],
+["Pinterest","Lead Client Partner, Retail/e-Commerce","AdTech Sales/AM","Pinterest Careers","New York, NY","$119,489-$209,106 + equity","https://www.pinterestcareers.com/jobs/7869925/lead-client-partner-retail-e-commerce/","2026-06-23","","Not Applied","","","Requires 8-12+ yrs - clears $180K bar","",""],
+["LinkedIn (Microsoft)","Sr. Account Executive, Large Customer, Marketing Solutions","AdTech Sales/AM","Tech:NYC","New York, NY","$134K-$223K (est., Glassdoor NYC)","https://jobs.technyc.org/companies/linkedin-3-496a6401-d340-42f0-8d7a-d62312522866/jobs/68477402-sr-account-executive-large-customer-marketing-solutions","2026-06-23","","Not Applied","","","Strong fit - LCS + marketing solutions","",""],
+["Snap Inc","Manager, Client Partner","AdTech Sales/AM","careers.snap.com","NY (+Chicago/LA/Seattle)","$229K-$343K (NYC Zone A)","https://careers.snap.com/jobs","2026-06-23","","Not Applied","","","Search live board for req link - clears $180K bar","",""],
+["Headway","Senior Manager, Paid Marketing","Paid Media","Greenhouse","New York, NY","$144K-$225K","https://job-boards.greenhouse.io/headway/jobs/5647332004","2026-06-24","","Not Applied","","","Strong fit - SEM/paid social leadership, clears $180K bar","",""],
+].map(r => ({
+  company:r[0], role:r[1], category:r[2], source:r[3], location:r[4], salary:r[5],
+  url:r[6], dateFound:r[7], dateApplied:r[8], status:r[9], resumeVersion:r[10],
+  contact:r[11], nextAction:r[12], nextActionDate:r[13], notes:r[14]
+}));
+
+const seedLog = [
+["2026-06-23","LinkedIn, Indeed, Greenhouse, Pinterest Careers, Lifeattiktok, Tech:NYC","Account Manager / Client Solutions / Performance Marketing - Google, TikTok, Pinterest, Reddit, LinkedIn, Snap - NYC","18","Y","Initial sweep - seeded Pipeline tab."],
+["2026-06-23","careers.snap.com (live board)","Sales/Account Management department filter, New York","9","Y","Snap's aggregators (SmartRecruiters/Tech:NYC/BuiltIn) returned stale/closed listings - hit careers.snap.com/jobs directly. Req IDs not exposed in fetch; search by title on live site to apply."],
+["2026-06-24","Pipeline re-screen","Salary research (levels.fyi, Glassdoor, posted ranges) across all tracked roles to apply $180K+ filter","1 added (Headway)","Y","Removed 22 roles below $180K or with unconfirmed/insufficient comp data per filter rule. Kept: Google Sr Programmatic AE, Pinterest Lead Client Partner, LinkedIn Sr AE Marketing Solutions, Snap Manager Client Partner, Headway Sr Mgr Paid Marketing."],
+].map(r=>({date:r[0],platform:r[1],terms:r[2],count:r[3],added:r[4],notes:r[5]}));
+
+const seedTargets = [
+["Google","AdTech Sales/AM","https://www.google.com/about/careers/applications/jobs/results/","Filter: Large Customer Sales, Google Customer Solutions, NYC"],
+["TikTok","AdTech Sales/AM","https://lifeattiktok.com/search","Filter: Global Business Solutions, Client Solutions Manager"],
+["Pinterest","AdTech Sales/AM","https://www.pinterestcareers.com/jobs/","Filter: Client Account Manager, Client Partner, Sales & Partnerships"],
+["Reddit","AdTech Sales/AM","https://job-boards.greenhouse.io/reddit","Filter: Client Account Manager, Large Customer Sales, Mid-Market"],
+["Snap Inc","AdTech Sales/AM","https://careers.snap.com/jobs","Filter: Sales & Account Management, NYC"],
+["LinkedIn/Microsoft","AdTech Sales/AM","https://careers.microsoft.com/professionals/us/en/l-newyork","Filter: LinkedIn Marketing Solutions, Advertising Sales"],
+["Meta","Paid Media/Growth","https://www.metacareers.com/jobs/","Filter: Marketing Science, Client Solutions Manager"],
+["Amazon Ads","AdTech Sales/AM","https://www.amazon.jobs/en/teams/amazon-ads","Filter: Account Executive, Ads Sales"],
+["DTC/Agency roles","Paid Media/Growth/Performance","https://www.linkedin.com/jobs/","Search: 'Paid Media Manager', 'Growth Marketing Manager', 'Performance Marketing Manager' NYC"],
+["Greenhouse aggregator","All","https://job-boards.greenhouse.io/","Check each target company's specific Greenhouse subdomain"],
+["Lever aggregator","All","https://jobs.lever.co/","Check each target company's specific Lever subdomain"],
+["Ashby aggregator","All","https://jobs.ashbyhq.com/","Mostly startups - check DTC/scaleup employers"],
+].map(r=>({company:r[0],category:r[1],link:r[2],notes:r[3]}));
+
+const seedResumes = [
+["Base - Performance Marketing","Paid Media/Performance Marketing","https://docs.google.com/document/d/13wIV5ZdxuJLBPWMToDbHA2cI_pHY7jOq/edit","Lead with HelloFresh $180M budget, Shopping pilot +539% YoY, incrementality testing","2026-06-23"],
+["AdTech Sales/AM variant","AdTech Sales/Account Management","TBD - create from base (see Base link)","Lead with InMobi client growth (NBA, Nike), Horizon Media planner background, emphasize relationship mgmt + revenue growth over channel tactics","2026-06-23"],
+].map(r=>({name:r[0],target:r[1],link:r[2],notes:r[3],date:r[4]}));
+
+function loadData(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(raw){
+    try{ return JSON.parse(raw); }catch(e){}
+  }
+  return { pipeline: seedPipeline, log: seedLog, targets: seedTargets, contacts: [], resumes: seedResumes };
+}
+let data = loadData();
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); renderDashboard(); }
+
+// ---- Nav ----
+document.querySelectorAll('nav button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---- Helpers ----
+function makeEditableText(value, onSave, multiline=false){
+  const el = document.createElement(multiline?'textarea':'input');
+  if(!multiline) el.type='text';
+  el.value = value||'';
+  el.rows = multiline?2:undefined;
+  el.style.width='100%';
+  el.addEventListener('change', ()=>onSave(el.value));
+  el.addEventListener('blur', ()=>onSave(el.value));
+  return el;
+}
+function makeSelect(options, value, onSave, colorMap){
+  const el = document.createElement('select');
+  el.className='editable-select';
+  options.forEach(o=>{
+    const opt = document.createElement('option');
+    opt.value=o; opt.textContent=o;
+    if(o===value) opt.selected=true;
+    el.appendChild(opt);
+  });
+  function applyColor(){
+    if(colorMap){
+      el.style.color = '#0f1117';
+      el.style.background = colorMap[el.value] || 'transparent';
+      el.style.fontWeight='700';
+      el.style.borderRadius='12px';
+    }
+  }
+  applyColor();
+  el.addEventListener('change', ()=>{ onSave(el.value); applyColor(); });
+  return el;
+}
+
+// ---- Pipeline ----
+function renderPipeline(){
+  const tbody = document.querySelector('#pipelineTable tbody');
+  tbody.innerHTML='';
+  const searchVal = document.getElementById('pipelineSearch').value.toLowerCase();
+  const statusVal = document.getElementById('filterStatus').value;
+  const catVal = document.getElementById('filterCategory').value;
+
+  data.pipeline.forEach((row, idx)=>{
+    const haystack = (row.company+row.role+row.notes+row.location+row.source).toLowerCase();
+    if(searchVal && !haystack.includes(searchVal)) return;
+    if(statusVal && row.status!==statusVal) return;
+    if(catVal && row.category!==catVal) return;
+
+    const tr = document.createElement('tr');
+
+    function td(content){ const t=document.createElement('td'); if(typeof content==='string'){t.textContent=content;}else{t.appendChild(content);} tr.appendChild(t); return t;}
+
+    td(row.company);
+    td(row.role);
+    td(makeSelect(CATEGORY_OPTIONS.concat(['']), row.category, v=>{row.category=v; save(); renderPipeline();}));
+    td(row.source);
+    td(row.location);
+    td(row.salary||'—');
+    const urlTd = document.createElement('td'); urlTd.className='col-url';
+    const a = document.createElement('a'); a.href=row.url; a.target='_blank'; a.textContent='Link →';
+    urlTd.appendChild(a); tr.appendChild(urlTd);
+    td(row.dateFound||'');
+    td(makeEditableText(row.dateApplied, v=>{row.dateApplied=v; save();}));
+    td(makeSelect(STATUS_OPTIONS, row.status, v=>{row.status=v; save();}, STATUS_COLORS));
+    td(makeEditableText(row.resumeVersion, v=>{row.resumeVersion=v; save();}));
+    td(makeEditableText(row.contact, v=>{row.contact=v; save();}));
+    td(makeEditableText(row.nextAction, v=>{row.nextAction=v; save();}));
+    td(makeEditableText(row.nextActionDate, v=>{row.nextActionDate=v; save();}));
+    td(makeEditableText(row.notes, v=>{row.notes=v; save();}, true));
+    const delTd = document.createElement('td');
+    const delBtn = document.createElement('button'); delBtn.textContent='✕'; delBtn.className='btn secondary';
+    delBtn.style.padding='4px 8px';
+    delBtn.addEventListener('click', ()=>{
+      if(confirm('Remove this role from pipeline?')){
+        data.pipeline.splice(idx,1); save(); renderPipeline();
+      }
+    });
+    delTd.appendChild(delBtn); tr.appendChild(delTd);
+
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById('pipelineSearch').addEventListener('input', renderPipeline);
+document.getElementById('filterStatus').addEventListener('change', renderPipeline);
+document.getElementById('filterCategory').addEventListener('change', renderPipeline);
+
+function populateFilterOptions(){
+  const fs = document.getElementById('filterStatus');
+  STATUS_OPTIONS.forEach(s=>{ const o=document.createElement('option'); o.value=s;o.textContent=s; fs.appendChild(o); });
+  const fc = document.getElementById('filterCategory');
+  CATEGORY_OPTIONS.forEach(c=>{ const o=document.createElement('option'); o.value=c;o.textContent=c; fc.appendChild(o); });
+}
+
+document.getElementById('addRowBtn').addEventListener('click', ()=>{
+  data.pipeline.unshift({company:'',role:'',category:'',source:'',location:'',salary:'',url:'',dateFound:new Date().toISOString().slice(0,10),dateApplied:'',status:'Not Applied',resumeVersion:'',contact:'',nextAction:'',nextActionDate:'',notes:''});
+  save(); renderPipeline();
+});
+
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='job_tracker_backup.json'; a.click();
+});
+document.getElementById('importBtn').addEventListener('click', ()=> document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', (e)=>{
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      data = JSON.parse(reader.result);
+      save(); renderAll();
+      alert('Import successful.');
+    }catch(err){ alert('Invalid JSON file.'); }
+  };
+  reader.readAsText(file);
+});
+
+// sortable headers
+document.querySelectorAll('#pipelineTable th[data-key]').forEach(th=>{
+  th.addEventListener('click', ()=>{
+    const key = th.dataset.key;
+    data.pipeline.sort((a,b)=> (a[key]||'').localeCompare(b[key]||''));
+    save(); renderPipeline();
+  });
+});
+
+// ---- Search Log ----
+function renderLog(){
+  const tbody = document.querySelector('#logTable tbody');
+  tbody.innerHTML='';
+  data.log.forEach((row,idx)=>{
+    const tr = document.createElement('tr');
+    function td(content){ const t=document.createElement('td'); if(typeof content==='string'){t.textContent=content;}else{t.appendChild(content);} tr.appendChild(t); }
+    td(makeEditableText(row.date, v=>{row.date=v; save();}));
+    td(makeEditableText(row.platform, v=>{row.platform=v; save();}));
+    td(makeEditableText(row.terms, v=>{row.terms=v; save();}, true));
+    td(makeEditableText(row.count, v=>{row.count=v; save();}));
+    td(makeSelect(['Y','N'], row.added, v=>{row.added=v; save();}));
+    td(makeEditableText(row.notes, v=>{row.notes=v; save();}, true));
+    const delTd = document.createElement('td');
+    const delBtn = document.createElement('button'); delBtn.textContent='✕'; delBtn.className='btn secondary'; delBtn.style.padding='4px 8px';
+    delBtn.addEventListener('click', ()=>{ data.log.splice(idx,1); save(); renderLog(); });
+    delTd.appendChild(delBtn); tr.appendChild(delTd);
+    tbody.appendChild(tr);
+  });
+}
+document.getElementById('addLogBtn').addEventListener('click', ()=>{
+  data.log.unshift({date:new Date().toISOString().slice(0,10),platform:'',terms:'',count:'',added:'N',notes:''});
+  save(); renderLog();
+});
+
+// ---- Targets (read-mostly) ----
+function renderTargets(){
+  const tbody = document.querySelector('#targetsTable tbody');
+  tbody.innerHTML='';
+  data.targets.forEach(row=>{
+    const tr = document.createElement('tr');
+    const tdC = document.createElement('td'); tdC.textContent=row.company; tr.appendChild(tdC);
+    const tdCat = document.createElement('td'); tdCat.textContent=row.category; tr.appendChild(tdCat);
+    const tdLink = document.createElement('td');
+    const a = document.createElement('a'); a.href=row.link; a.target='_blank'; a.textContent=row.link;
+    tdLink.appendChild(a); tr.appendChild(tdLink);
+    const tdN = document.createElement('td'); tdN.textContent=row.notes; tr.appendChild(tdN);
+    tbody.appendChild(tr);
+  });
+}
+
+// ---- Contacts ----
+function renderContacts(){
+  const tbody = document.querySelector('#contactsTable tbody');
+  tbody.innerHTML='';
+  data.contacts.forEach((row,idx)=>{
+    const tr = document.createElement('tr');
+    function td(content){ const t=document.createElement('td'); t.appendChild(content); tr.appendChild(t); }
+    td(makeEditableText(row.name, v=>{row.name=v; save();}));
+    td(makeEditableText(row.company, v=>{row.company=v; save();}));
+    td(makeEditableText(row.role, v=>{row.role=v; save();}));
+    td(makeEditableText(row.relationship, v=>{row.relationship=v; save();}));
+    td(makeEditableText(row.contactInfo, v=>{row.contactInfo=v; save();}));
+    td(makeEditableText(row.lastContact, v=>{row.lastContact=v; save();}));
+    td(makeEditableText(row.followUp, v=>{row.followUp=v; save();}));
+    td(makeEditableText(row.notes, v=>{row.notes=v; save();}, true));
+    const delTd = document.createElement('td');
+    const delBtn = document.createElement('button'); delBtn.textContent='✕'; delBtn.className='btn secondary'; delBtn.style.padding='4px 8px';
+    delBtn.addEventListener('click', ()=>{ data.contacts.splice(idx,1); save(); renderContacts(); });
+    delTd.appendChild(delBtn); tr.appendChild(delTd);
+    tbody.appendChild(tr);
+  });
+}
+document.getElementById('addContactBtn').addEventListener('click', ()=>{
+  data.contacts.unshift({name:'',company:'',role:'',relationship:'',contactInfo:'',lastContact:'',followUp:'',notes:''});
+  save(); renderContacts();
+});
+
+// ---- Resumes ----
+function renderResumes(){
+  const tbody = document.querySelector('#resumesTable tbody');
+  tbody.innerHTML='';
+  data.resumes.forEach((row,idx)=>{
+    const tr = document.createElement('tr');
+    function td(content){ const t=document.createElement('td'); t.appendChild(content); tr.appendChild(t); }
+    td(makeEditableText(row.name, v=>{row.name=v; save();}));
+    td(makeEditableText(row.target, v=>{row.target=v; save();}));
+    const linkWrap = document.createElement('div');
+    linkWrap.style.display='flex'; linkWrap.style.gap='6px'; linkWrap.style.alignItems='center';
+    const isUrl = /^https?:\/\//.test(row.link||'');
+    if(isUrl){
+      const a = document.createElement('a'); a.href=row.link; a.target='_blank'; a.textContent='Open →';
+      linkWrap.appendChild(a);
+    }
+    const linkInput = makeEditableText(row.link, v=>{row.link=v; save(); renderResumes();});
+    linkInput.style.flex='1';
+    linkWrap.appendChild(linkInput);
+    const linkTd = document.createElement('td'); linkTd.appendChild(linkWrap); tr.appendChild(linkTd);
+    td(makeEditableText(row.notes, v=>{row.notes=v; save();}, true));
+    td(makeEditableText(row.date, v=>{row.date=v; save();}));
+    const delTd = document.createElement('td');
+    const delBtn = document.createElement('button'); delBtn.textContent='✕'; delBtn.className='btn secondary'; delBtn.style.padding='4px 8px';
+    delBtn.addEventListener('click', ()=>{ data.resumes.splice(idx,1); save(); renderResumes(); });
+    delTd.appendChild(delBtn); tr.appendChild(delTd);
+    tbody.appendChild(tr);
+  });
+}
+document.getElementById('addResumeBtn').addEventListener('click', ()=>{
+  data.resumes.unshift({name:'',target:'',link:'',notes:'',date:new Date().toISOString().slice(0,10)});
+  save(); renderResumes();
+});
+
+// ---- Dashboard stats ----
+function renderDashboard(){
+  const el = document.getElementById('dashboardStats');
+  el.innerHTML='';
+  const total = data.pipeline.length;
+  const byStatus = {};
+  data.pipeline.forEach(r=>{ byStatus[r.status]=(byStatus[r.status]||0)+1; });
+  const stats = [['Total Roles', total]].concat(STATUS_OPTIONS.map(s=>[s, byStatus[s]||0]));
+  stats.forEach(([label,n])=>{
+    const div = document.createElement('div'); div.className='stat';
+    div.innerHTML = `<div class="n">${n}</div><div class="l">${label}</div>`;
+    el.appendChild(div);
+  });
+}
+
+function renderAll(){
+  populateFilterOptionsOnce();
+  renderPipeline(); renderLog(); renderTargets(); renderContacts(); renderResumes(); renderDashboard();
+}
+let filterOptionsPopulated=false;
+function populateFilterOptionsOnce(){
+  if(filterOptionsPopulated) return;
+  populateFilterOptions();
+  filterOptionsPopulated=true;
+}
+
+renderAll();
+</script>
+</body>
+</html>
