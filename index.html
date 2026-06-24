@@ -205,7 +205,7 @@
 </main>
 
 <script>
-const STORAGE_KEY = "jobTrackerData_v4";
+const STORAGE_KEY = "jobTrackerData_v5";
 const STATUS_OPTIONS = ["Not Applied","Applied","Phone Screen","Interview","Offer","Rejected","Withdrawn","On Hold"];
 const CATEGORY_OPTIONS = ["Paid Media","Growth Marketing","Performance Marketing","AdTech Sales/AM"];
 const STATUS_COLORS = {
@@ -214,11 +214,10 @@ const STATUS_COLORS = {
 };
 
 const seedPipeline = [
-["Google","Senior Programmatic Account Executive, LCS","AdTech Sales/AM","Google Careers","Chicago, IL / New York, NY","$138K-$200K + bonus + equity","https://www.google.com/about/careers/applications/jobs/results/114308969693881030-senior-programmatic-account-executive-large-customer-sales","2026-06-23","","Not Applied","","","Strong fit - programmatic + AM background","",""],
+["Google","Senior Programmatic Account Executive, LCS (verify - link rotates)","AdTech Sales/AM","Google Careers","Chicago, IL / New York, NY","$138K-$234K (family range)","https://www.google.com/about/careers/applications/jobs/results/?q=Programmatic%20Account%20Executive%20Large%20Customer%20Sales&location=New%20York","2026-06-23","","Not Applied","","","Original direct req link went stale - search live board for current openings in this title family (Retail, Home & Personal Care variants also posted at this comp band)","",""],
 ["Pinterest","Lead Client Partner, Retail/e-Commerce","AdTech Sales/AM","Pinterest Careers","New York, NY","$119,489-$209,106 + equity","https://www.pinterestcareers.com/jobs/7869925/lead-client-partner-retail-e-commerce/","2026-06-23","","Not Applied","","","Requires 8-12+ yrs - clears $180K bar","",""],
-["LinkedIn (Microsoft)","Sr. Account Executive, Large Customer, Marketing Solutions","AdTech Sales/AM","Tech:NYC","New York, NY","$134K-$223K (est., Glassdoor NYC)","https://jobs.technyc.org/companies/linkedin-3-496a6401-d340-42f0-8d7a-d62312522866/jobs/68477402-sr-account-executive-large-customer-marketing-solutions","2026-06-23","","Not Applied","","","Strong fit - LCS + marketing solutions","",""],
-["Snap Inc","Manager, Client Partner","AdTech Sales/AM","careers.snap.com","NY (+Chicago/LA/Seattle)","$229K-$343K (NYC Zone A)","https://careers.snap.com/jobs","2026-06-23","","Not Applied","","","Search live board for req link - clears $180K bar","",""],
-["Headway","Senior Manager, Paid Marketing","Paid Media","Greenhouse","New York, NY","$144K-$225K","https://job-boards.greenhouse.io/headway/jobs/5647332004","2026-06-24","","Not Applied","","","Strong fit - SEM/paid social leadership, clears $180K bar","",""],
+["LinkedIn (Microsoft)","Sr. Account Executive, Large Customer, Marketing Solutions (verify)","AdTech Sales/AM","LinkedIn Jobs","New York, NY","$134K-$223K (est., Glassdoor NYC)","https://www.linkedin.com/jobs/view/sr-account-executive-large-customer-marketing-solutions-at-linkedin-4377089952","2026-06-23","","Not Applied","","","Original Tech:NYC link went stale - this LinkedIn-hosted link is more recent but unconfirmed as still open, verify before applying","",""],
+["Snap Inc","Manager, Client Partner","AdTech Sales/AM","careers.snap.com","NY (+Chicago/LA/Seattle)","$229K-$343K (NYC Zone A)","https://careers.snap.com/jobs","2026-06-23","","Not Applied","","","Confirmed still listed (Job ID Q226MCP10) - no stable direct link exists, search by title/ID on live board","",""],
 ].map(r => ({
   company:r[0], role:r[1], category:r[2], source:r[3], location:r[4], salary:r[5],
   url:r[6], dateFound:r[7], dateApplied:r[8], status:r[9], resumeVersion:r[10],
@@ -229,6 +228,7 @@ const seedLog = [
 ["2026-06-23","LinkedIn, Indeed, Greenhouse, Pinterest Careers, Lifeattiktok, Tech:NYC","Account Manager / Client Solutions / Performance Marketing - Google, TikTok, Pinterest, Reddit, LinkedIn, Snap - NYC","18","Y","Initial sweep - seeded Pipeline tab."],
 ["2026-06-23","careers.snap.com (live board)","Sales/Account Management department filter, New York","9","Y","Snap's aggregators (SmartRecruiters/Tech:NYC/BuiltIn) returned stale/closed listings - hit careers.snap.com/jobs directly. Req IDs not exposed in fetch; search by title on live site to apply."],
 ["2026-06-24","Pipeline re-screen","Salary research (levels.fyi, Glassdoor, posted ranges) across all tracked roles to apply $180K+ filter","1 added (Headway)","Y","Removed 22 roles below $180K or with unconfirmed/insufficient comp data per filter rule. Kept: Google Sr Programmatic AE, Pinterest Lead Client Partner, LinkedIn Sr AE Marketing Solutions, Snap Manager Client Partner, Headway Sr Mgr Paid Marketing."],
+["2026-06-24","Link verification pass","Re-checked all 5 Apply Packet links after user reported 'Job not found' on most landing pages","0 added, 1 removed","Y","Pinterest confirmed active. Snap Manager Client Partner confirmed listed (Job ID Q226MCP10, no stable direct link). Google and LinkedIn direct req links were stale - swapped in live-board search link (Google) and a more recent posting (LinkedIn, unconfirmed). Headway role appears closed with no equivalent-comp replacement - removed from Pipeline and Apply Packets."],
 ].map(r=>({date:r[0],platform:r[1],terms:r[2],count:r[3],added:r[4],notes:r[5]}));
 
 const seedTargets = [
@@ -287,16 +287,6 @@ const seedApply = [
     salaryExpectation:"Targeting base in the $230K-$260K range, within the posted $229K-$343K (NYC Zone A) band for a first-time people-management step up.",
     availability:"Currently employed (HelloFresh) - standard 2-4 week notice period.",
     link:"https://careers.snap.com/jobs",
-    status:"Draft"
-  },
-  {
-    company:"Headway", role:"Senior Manager, Paid Marketing",
-    resumeVersion:"Base - Performance Marketing",
-    whyCompany:"Headway is scaling paid acquisition in a high-growth, mission-driven category, and that's exactly the kind of budget-ownership, test-and-learn environment I operate in at HelloFresh - including stand-up of new channels (Shopping subscriptions) and rigorous incrementality testing to validate spend.",
-    relevantExperience:"- Own $180M+ annual paid media budget at HelloFresh across Google, Meta, TikTok and other channels\n- Led Google Shopping subscription pilot: +539% YoY conversion growth\n- Run geo-based incrementality tests to optimize spend allocation - directly applicable to a senior paid marketing leadership mandate\n- Manage and mentor a 6-person team, with hands-on platform expertise (Google Ads, DV360, Meta, TikTok, GA, Tableau)",
-    salaryExpectation:"Targeting base in the $200K-$220K range, within the posted $144K-$225K band given budget scale and team-leadership experience.",
-    availability:"Currently employed (HelloFresh) - standard 2-4 week notice period.",
-    link:"https://job-boards.greenhouse.io/headway/jobs/5647332004",
     status:"Draft"
   }
 ];
