@@ -49,6 +49,16 @@
   .card p{margin:4px 0;font-size:13px;color:#c7cbd4;}
   .card ul{margin:6px 0;padding-left:20px;font-size:13px;color:#c7cbd4;}
   code{background:var(--panel2);padding:2px 6px;border-radius:4px;font-size:12px;}
+  .apply-card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:18px;margin-bottom:16px;}
+  .apply-card-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;}
+  .apply-card-header h3{margin:0;font-size:16px;}
+  .apply-card-header .sub{font-size:12px;color:var(--muted);margin-top:2px;}
+  .apply-field{margin-bottom:12px;}
+  .apply-field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:4px;font-weight:600;}
+  .apply-field textarea, .apply-field input{width:100%;background:var(--panel2);border:1px solid var(--border);color:var(--text);font-family:inherit;font-size:13px;padding:8px;border-radius:6px;resize:vertical;}
+  .apply-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .copy-btn{background:none;border:1px solid var(--border);color:var(--muted);font-size:11px;padding:2px 8px;border-radius:5px;cursor:pointer;margin-left:6px;}
+  .copy-btn:hover{color:var(--text);border-color:var(--accent);}
 </style>
 </head>
 <body>
@@ -65,6 +75,7 @@
   <button data-tab="targets">Target Companies</button>
   <button data-tab="contacts">Contacts</button>
   <button data-tab="resumes">Resume Versions</button>
+  <button data-tab="apply">Apply Packets</button>
 </nav>
 
 <main>
@@ -179,6 +190,18 @@
   </table>
 </section>
 
+<!-- APPLY PACKETS -->
+<section class="tab" id="tab-apply">
+  <div class="card">
+    <h3>How to use this</h3>
+    <p>One packet per role with draft answers to the screening questions almost every application asks. Edit any field to personalize before submitting — these are starting points, not final answers. Submitting the actual application is still on you; this just removes the blank-page step.</p>
+  </div>
+  <div class="toolbar">
+    <button class="btn secondary" id="addApplyBtn">+ Add Packet</button>
+  </div>
+  <div id="applyCards"></div>
+</section>
+
 </main>
 
 <script>
@@ -225,14 +248,68 @@ const seedResumes = [
 ["AdTech Sales/AM variant","AdTech Sales/Account Management","TBD - create from base (see Base link)","Lead with InMobi client growth (NBA, Nike), Horizon Media planner background, emphasize relationship mgmt + revenue growth over channel tactics","2026-06-23"],
 ].map(r=>({name:r[0],target:r[1],link:r[2],notes:r[3],date:r[4]}));
 
+const seedApply = [
+  {
+    company:"Google", role:"Senior Programmatic Account Executive, Large Customer Sales",
+    resumeVersion:"AdTech Sales/AM variant",
+    whyCompany:"Google's Large Customer Sales team sits at the center of programmatic strategy for the advertisers I already manage budget against day-to-day — at HelloFresh I've run $180M+ in annual media investment with Google Shopping as a core channel, including leading the Shopping subscription pilot that drove +539% YoY conversion growth. I want to bring that same programmatic rigor to Google's largest advertisers from the platform side.",
+    relevantExperience:"- Managed $180M+ annual paid media budget at HelloFresh, with Google Shopping/Search as a primary channel\n- Led Google Shopping subscription pilot: +539% YoY Shopping conversion growth\n- Ran geo-based incrementality tests to validate and reallocate spend across channels\n- Prior agency-side media planning at Horizon Media (3 years) gives me fluency on both the client and platform side of the relationship",
+    salaryExpectation:"Targeting base in the $180K-$200K range, consistent with the posted $138K-$200K band for this level, plus standard bonus/equity.",
+    availability:"Currently employed (HelloFresh) - standard 2-4 week notice period.",
+    link:"https://www.google.com/about/careers/applications/jobs/results/114308969693881030-senior-programmatic-account-executive-large-customer-sales",
+    status:"Draft"
+  },
+  {
+    company:"Pinterest", role:"Lead Client Partner, Retail/e-Commerce",
+    resumeVersion:"AdTech Sales/AM variant",
+    whyCompany:"Pinterest's retail/e-commerce advertiser base overlaps directly with my HelloFresh experience running performance budget for a high-intent, conversion-driven retail brand. I've spent my career on both sides of this relationship — agency media planning at Horizon Media and in-house performance ownership at HelloFresh and InMobi — and want to bring that dual perspective to Pinterest's largest retail partners.",
+    relevantExperience:"- Associate Director of Performance Marketing at HelloFresh: owns $180M+ media budget in a retail/e-commerce-adjacent (subscription DTC) business\n- Senior Client Growth Manager at InMobi: managed performance-based mobile campaigns for major retail/consumer clients (NBA, Nike)\n- Senior Digital Media Planner at Horizon Media: agency-side client relationship management\n- Comfortable in senior client-facing strategic role given 6+ years managing both budget and external relationships",
+    salaryExpectation:"Targeting base in the $190K-$210K range, consistent with the posted $119,489-$209,106 band given seniority and directly relevant retail vertical experience, plus equity.",
+    availability:"Currently employed (HelloFresh) - standard 2-4 week notice period.",
+    link:"https://www.pinterestcareers.com/jobs/7869925/lead-client-partner-retail-e-commerce/",
+    status:"Draft"
+  },
+  {
+    company:"LinkedIn (Microsoft)", role:"Sr. Account Executive, Large Customer, Marketing Solutions",
+    resumeVersion:"AdTech Sales/AM variant",
+    whyCompany:"LinkedIn Marketing Solutions sells to the same kind of enterprise marketing stakeholders I've managed budget alongside for years. My background spans the buy side (HelloFresh, InMobi) and the agency/sell side (Horizon Media), which means I understand both what a Large Customer Sales client needs to hear and how to actually deliver against the KPIs they're being measured on.",
+    relevantExperience:"- $180M+ annual media budget ownership at HelloFresh, including multi-channel allocation decisions similar to what LCS clients manage internally\n- InMobi: Senior Client Growth Manager for performance-based campaigns with major brand clients (NBA, Nike) - direct quota-carrying client relationship experience\n- Horizon Media: 3 years as Senior Digital Media Planner, agency-side consultative selling\n- Platform fluency across Google Ads, DV360, Meta, TikTok directly translates to LinkedIn's Marketing Solutions stack",
+    salaryExpectation:"Targeting base in the $180K-$200K range, within the posted/estimated $134K-$223K band given 8+ years of relevant experience.",
+    availability:"Currently employed (HelloFresh) - standard 2-4 week notice period.",
+    link:"https://jobs.technyc.org/companies/linkedin-3-496a6401-d340-42f0-8d7a-d62312522866/jobs/68477402-sr-account-executive-large-customer-marketing-solutions",
+    status:"Draft"
+  },
+  {
+    company:"Snap Inc", role:"Manager, Client Partner",
+    resumeVersion:"AdTech Sales/AM variant",
+    whyCompany:"This is a people-leadership role, which lines up with the team-management piece of my current job - I mentor six team members at HelloFresh in addition to owning the budget. Combined with InMobi's client-relationship experience and Horizon Media's agency background, I'd bring both the management and the platform-relationship skill sets this role needs.",
+    relevantExperience:"- Mentor and manage 6 team members at HelloFresh while owning $180M+ in media investment\n- InMobi: Senior Client Growth Manager managing performance campaigns and relationships for major clients (NBA, Nike)\n- Horizon Media: agency-side client management background\n- Cross-channel platform expertise (Google Ads, DV360, Meta, TikTok) relevant to managing a team selling across Snap's ad products",
+    salaryExpectation:"Targeting base in the $230K-$260K range, within the posted $229K-$343K (NYC Zone A) band for a first-time people-management step up.",
+    availability:"Currently employed (HelloFresh) - standard 2-4 week notice period.",
+    link:"https://careers.snap.com/jobs",
+    status:"Draft"
+  },
+  {
+    company:"Headway", role:"Senior Manager, Paid Marketing",
+    resumeVersion:"Base - Performance Marketing",
+    whyCompany:"Headway is scaling paid acquisition in a high-growth, mission-driven category, and that's exactly the kind of budget-ownership, test-and-learn environment I operate in at HelloFresh - including stand-up of new channels (Shopping subscriptions) and rigorous incrementality testing to validate spend.",
+    relevantExperience:"- Own $180M+ annual paid media budget at HelloFresh across Google, Meta, TikTok and other channels\n- Led Google Shopping subscription pilot: +539% YoY conversion growth\n- Run geo-based incrementality tests to optimize spend allocation - directly applicable to a senior paid marketing leadership mandate\n- Manage and mentor a 6-person team, with hands-on platform expertise (Google Ads, DV360, Meta, TikTok, GA, Tableau)",
+    salaryExpectation:"Targeting base in the $200K-$220K range, within the posted $144K-$225K band given budget scale and team-leadership experience.",
+    availability:"Currently employed (HelloFresh) - standard 2-4 week notice period.",
+    link:"https://job-boards.greenhouse.io/headway/jobs/5647332004",
+    status:"Draft"
+  }
+];
+
 function loadData(){
   const raw = localStorage.getItem(STORAGE_KEY);
   if(raw){
     try{ return JSON.parse(raw); }catch(e){}
   }
-  return { pipeline: seedPipeline, log: seedLog, targets: seedTargets, contacts: [], resumes: seedResumes };
+  return { pipeline: seedPipeline, log: seedLog, targets: seedTargets, contacts: [], resumes: seedResumes, apply: seedApply };
 }
 let data = loadData();
+if(!data.apply) data.apply = seedApply;
 function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); renderDashboard(); }
 
 // ---- Nav ----
@@ -473,6 +550,64 @@ document.getElementById('addResumeBtn').addEventListener('click', ()=>{
   save(); renderResumes();
 });
 
+// ---- Apply Packets ----
+const APPLY_STATUS = ["Draft","Ready to Send","Submitted"];
+const APPLY_STATUS_COLORS = {"Draft":"#5a6273","Ready to Send":"#f1c40f","Submitted":"#2ecc71"};
+function applyField(label, value, onSave, idx){
+  const wrap = document.createElement('div'); wrap.className='apply-field';
+  const lbl = document.createElement('label'); lbl.textContent=label;
+  const copyBtn = document.createElement('button'); copyBtn.className='copy-btn'; copyBtn.textContent='Copy';
+  copyBtn.addEventListener('click', ()=>{
+    navigator.clipboard.writeText(ta.value).then(()=>{ copyBtn.textContent='Copied'; setTimeout(()=>copyBtn.textContent='Copy',1200); });
+  });
+  lbl.appendChild(copyBtn);
+  const ta = document.createElement('textarea'); ta.value=value||''; ta.rows = value && value.length>120 ? 4 : 2;
+  ta.addEventListener('change', ()=>onSave(ta.value));
+  ta.addEventListener('blur', ()=>onSave(ta.value));
+  wrap.appendChild(lbl); wrap.appendChild(ta);
+  return wrap;
+}
+function renderApply(){
+  const container = document.getElementById('applyCards');
+  container.innerHTML='';
+  data.apply.forEach((pkt, idx)=>{
+    const card = document.createElement('div'); card.className='apply-card';
+
+    const header = document.createElement('div'); header.className='apply-card-header';
+    const titleWrap = document.createElement('div');
+    const h3 = document.createElement('h3'); h3.textContent = `${pkt.company} — ${pkt.role}`;
+    const sub = document.createElement('div'); sub.className='sub';
+    const a = document.createElement('a'); a.href=pkt.link; a.target='_blank'; a.textContent='View posting →';
+    sub.appendChild(a);
+    titleWrap.appendChild(h3); titleWrap.appendChild(sub);
+
+    const statusSel = makeSelect(APPLY_STATUS, pkt.status, v=>{pkt.status=v; save();}, APPLY_STATUS_COLORS);
+    statusSel.style.height='32px';
+
+    header.appendChild(titleWrap); header.appendChild(statusSel);
+    card.appendChild(header);
+
+    const grid = document.createElement('div'); grid.className='apply-grid';
+    grid.appendChild(applyField('Resume Version to Use', pkt.resumeVersion, v=>{pkt.resumeVersion=v; save();}));
+    grid.appendChild(applyField('Availability / Notice', pkt.availability, v=>{pkt.availability=v; save();}));
+    card.appendChild(grid);
+
+    card.appendChild(applyField('"Why this company?" draft answer', pkt.whyCompany, v=>{pkt.whyCompany=v; save();}));
+    card.appendChild(applyField('Relevant experience bullets', pkt.relevantExperience, v=>{pkt.relevantExperience=v; save();}));
+    card.appendChild(applyField('Salary expectation answer', pkt.salaryExpectation, v=>{pkt.salaryExpectation=v; save();}));
+
+    const delBtn = document.createElement('button'); delBtn.textContent='Remove Packet'; delBtn.className='btn secondary';
+    delBtn.addEventListener('click', ()=>{ if(confirm('Remove this apply packet?')){ data.apply.splice(idx,1); save(); renderApply(); } });
+    card.appendChild(delBtn);
+
+    container.appendChild(card);
+  });
+}
+document.getElementById('addApplyBtn').addEventListener('click', ()=>{
+  data.apply.unshift({company:'',role:'',resumeVersion:'',whyCompany:'',relevantExperience:'',salaryExpectation:'',availability:'',link:'',status:'Draft'});
+  save(); renderApply();
+});
+
 // ---- Dashboard stats ----
 function renderDashboard(){
   const el = document.getElementById('dashboardStats');
@@ -490,7 +625,7 @@ function renderDashboard(){
 
 function renderAll(){
   populateFilterOptionsOnce();
-  renderPipeline(); renderLog(); renderTargets(); renderContacts(); renderResumes(); renderDashboard();
+  renderPipeline(); renderLog(); renderTargets(); renderContacts(); renderResumes(); renderApply(); renderDashboard();
 }
 let filterOptionsPopulated=false;
 function populateFilterOptionsOnce(){
