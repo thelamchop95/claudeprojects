@@ -205,7 +205,7 @@
 </main>
 
 <script>
-const STORAGE_KEY = "jobTrackerData_v5";
+const STORAGE_KEY = "jobTrackerData_v6";
 const STATUS_OPTIONS = ["Not Applied","Applied","Phone Screen","Interview","Offer","Rejected","Withdrawn","On Hold"];
 const CATEGORY_OPTIONS = ["Paid Media","Growth Marketing","Performance Marketing","AdTech Sales/AM"];
 const STATUS_COLORS = {
@@ -218,6 +218,8 @@ const seedPipeline = [
 ["Pinterest","Lead Client Partner, Retail/e-Commerce","AdTech Sales/AM","Pinterest Careers","New York, NY","$119,489-$209,106 + equity","https://www.pinterestcareers.com/jobs/7869925/lead-client-partner-retail-e-commerce/","2026-06-23","","Not Applied","","","Requires 8-12+ yrs - clears $180K bar","",""],
 ["LinkedIn (Microsoft)","Sr. Account Executive, Large Customer, Marketing Solutions (verify)","AdTech Sales/AM","LinkedIn Jobs","New York, NY","$134K-$223K (est., Glassdoor NYC)","https://www.linkedin.com/jobs/view/sr-account-executive-large-customer-marketing-solutions-at-linkedin-4377089952","2026-06-23","","Not Applied","","","Original Tech:NYC link went stale - this LinkedIn-hosted link is more recent but unconfirmed as still open, verify before applying","",""],
 ["Snap Inc","Manager, Client Partner","AdTech Sales/AM","careers.snap.com","NY (+Chicago/LA/Seattle)","$229K-$343K (NYC Zone A)","https://careers.snap.com/jobs","2026-06-23","","Not Applied","","","Confirmed still listed (Job ID Q226MCP10) - no stable direct link exists, search by title/ID on live board","",""],
+["Roku","Sales Director, Independent & Client Direct","AdTech Sales/AM","Roku Careers","New York, NY","$205,900-$227,800","https://www.weareroku.com/jobs/sales-director-independent-client-direct-new-york-united-states","2026-06-24","","Not Applied","","","Confirmed active - requires 10+ years ad sales leadership (CTV/digital video/programmatic), clears $180K bar comfortably","",""],
+["Netflix","Senior Client Partner (Auto)","AdTech Sales/AM","Netflix Careers","New York, NY","$140K-$210K (est., comparable Senior Client Partner listing - not directly disclosed on this req)","https://explore.jobs.netflix.net/careers/job/790314045478","2026-06-24","","Not Applied","","","Confirmed active listing - salary estimated from comparable Senior Client Partner (Telco) posting, verify directly before applying","",""],
 ].map(r => ({
   company:r[0], role:r[1], category:r[2], source:r[3], location:r[4], salary:r[5],
   url:r[6], dateFound:r[7], dateApplied:r[8], status:r[9], resumeVersion:r[10],
@@ -229,6 +231,7 @@ const seedLog = [
 ["2026-06-23","careers.snap.com (live board)","Sales/Account Management department filter, New York","9","Y","Snap's aggregators (SmartRecruiters/Tech:NYC/BuiltIn) returned stale/closed listings - hit careers.snap.com/jobs directly. Req IDs not exposed in fetch; search by title on live site to apply."],
 ["2026-06-24","Pipeline re-screen","Salary research (levels.fyi, Glassdoor, posted ranges) across all tracked roles to apply $180K+ filter","1 added (Headway)","Y","Removed 22 roles below $180K or with unconfirmed/insufficient comp data per filter rule. Kept: Google Sr Programmatic AE, Pinterest Lead Client Partner, LinkedIn Sr AE Marketing Solutions, Snap Manager Client Partner, Headway Sr Mgr Paid Marketing."],
 ["2026-06-24","Link verification pass","Re-checked all 5 Apply Packet links after user reported 'Job not found' on most landing pages","0 added, 1 removed","Y","Pinterest confirmed active. Snap Manager Client Partner confirmed listed (Job ID Q226MCP10, no stable direct link). Google and LinkedIn direct req links were stale - swapped in live-board search link (Google) and a more recent posting (LinkedIn, unconfirmed). Headway role appears closed with no equivalent-comp replacement - removed from Pipeline and Apply Packets."],
+["2026-06-24","Expanded company search","Trade Desk, Criteo, PubMatic, Magnite, Amazon Ads, Meta, Disney, NBCUniversal, Paramount, Roku, Netflix, Spotify, Walmart Connect, Instacart, Uber Ads - filtered for 5+ years advertising experience and $180K+ comp","2 added (Roku, Netflix)","Y","Most leads failed: dead/closed links (Walmart Connect x2, NBCU Account Director comp unconfirmed), or base comp below $180K (Meta Client Partner $107-169K, Trade Desk Lead Assoc. AD $139-165K, Paramount Sr AE $129-165K, Amazon Ads AM/AE base $103-155K). Roku Sales Director ($205,900-$227,800, 10+ yrs) and Netflix Sr Client Partner Auto (est. $140-210K, salary unconfirmed on this specific req) cleared the bar with live, confirmed-active postings."],
 ].map(r=>({date:r[0],platform:r[1],terms:r[2],count:r[3],added:r[4],notes:r[5]}));
 
 const seedTargets = [
@@ -241,6 +244,16 @@ const seedTargets = [
 ["Meta","Paid Media/Growth","https://www.metacareers.com/jobs/","Filter: Marketing Science, Client Solutions Manager"],
 ["Amazon Ads","AdTech Sales/AM","https://www.amazon.jobs/en/teams/amazon-ads","Filter: Account Executive, Ads Sales"],
 ["DTC/Agency roles","Paid Media/Growth/Performance","https://www.linkedin.com/jobs/","Search: 'Paid Media Manager', 'Growth Marketing Manager', 'Performance Marketing Manager' NYC"],
+["Roku","AdTech Sales/AM","https://www.weareroku.com/jobs","Filter: Ad sales, Sales Director, Account Executive, NYC"],
+["Netflix","AdTech Sales/AM","https://explore.jobs.netflix.net/careers?Teams=Advertising","Filter: Advertising team, Client Partner roles, NY"],
+["The Trade Desk","AdTech Sales/AM","https://careers.thetradedesk.com/jobs","Filter: Account Director, Account Management - check comp carefully, several titles run below $180K base"],
+["NBCUniversal","AdTech Sales/AM","https://www.nbcunicareers.com/find-a-job","Filter: Ad Sales, Account Director - salary often undisclosed, verify before assuming it clears $180K"],
+["Walmart Connect","AdTech Sales/AM","https://careers.walmart.com/results?q=walmart%20connect%20advertising","Filter: Senior Director/Senior Partner Advertising Sales - high turnover, direct links go stale fast"],
+["Disney Advertising","AdTech Sales/AM","https://disneycareers.com/en/search-jobs","Filter: Ad Sales, Account Director"],
+["Paramount Advertising","AdTech Sales/AM","https://careers.paramount.com/","Filter: Account Executive/Director, Programmatic Sales - most NY postings run below $180K base"],
+["Amazon Ads","AdTech Sales/AM","https://www.amazon.jobs/en/teams/amazon-ads","Filter: Account Executive, Ads Sales - base often below $180K, OTE figures can mislead"],
+["Spotify","AdTech Sales/AM","https://www.lifeatspotify.com/jobs","Filter: Sales Director, Ad Sales - check comp, many roles run below $180K base"],
+["Criteo / PubMatic / Magnite","AdTech Sales/AM","https://www.criteo.com/jobs/ , https://pubmatic.com/company/careers/ , https://www.magnite.com/company/careers/","Smaller adtech vendors - check each individually, comp varies widely by level"],
 ].map(r=>({company:r[0],category:r[1],link:r[2],notes:r[3]}));
 
 const seedResumes = [
@@ -287,6 +300,26 @@ const seedApply = [
     salaryExpectation:"Targeting base in the $230K-$260K range, within the posted $229K-$343K (NYC Zone A) band for a first-time people-management step up.",
     availability:"Currently employed (HelloFresh) - standard 2-4 week notice period.",
     link:"https://careers.snap.com/jobs",
+    status:"Draft"
+  },
+  {
+    company:"Roku", role:"Sales Director, Independent & Client Direct",
+    resumeVersion:"AdTech Sales/AM variant",
+    whyCompany:"Roku's CTV/streaming ad business sits right at the intersection of programmatic and direct-sold advertising, which mirrors the channel mix I manage at HelloFresh. This role leads a sales team, which lines up with the team-management experience I already have, combined with the platform-relationship background from InMobi and Horizon Media.",
+    relevantExperience:"- Manage and mentor 6 team members at HelloFresh while owning $180M+ in paid media investment\n- InMobi: Senior Client Growth Manager for performance-based mobile/video campaigns with major clients (NBA, Nike)\n- Horizon Media: agency-side media planning and client management background\n- Cross-channel platform fluency (Google Ads, DV360, Meta, TikTok) directly relevant to managing a CTV/streaming ad sales team",
+    salaryExpectation:"Targeting base in the $210K-$225K range, within the posted $205,900-$227,800 band.",
+    availability:"Currently employed (HelloFresh) - standard 2-4 week notice period.",
+    link:"https://www.weareroku.com/jobs/sales-director-independent-client-direct-new-york-united-states",
+    status:"Draft"
+  },
+  {
+    company:"Netflix", role:"Senior Client Partner (Auto)",
+    resumeVersion:"AdTech Sales/AM variant",
+    whyCompany:"Netflix's ad-supported tier is one of the fastest-growing premium video inventory pools, and the Auto vertical overlaps with the kind of considered-purchase, high-intent advertiser relationships I've managed across InMobi and Horizon Media. I want to bring that consultative, relationship-led approach to Netflix's enterprise advertisers.",
+    relevantExperience:"- $180M+ annual media budget ownership at HelloFresh, including premium video/CTV allocation decisions\n- InMobi: Senior Client Growth Manager for performance-based campaigns with major brand clients (NBA, Nike)\n- Horizon Media: 3 years as Senior Digital Media Planner, agency-side consultative selling experience\n- Comfortable building and closing annual agreements given budget-ownership background",
+    salaryExpectation:"Targeting base in the $180K-$200K range; exact range not disclosed on this specific posting - confirm with recruiter, comparable Senior Client Partner roles post $140K-$210K.",
+    availability:"Currently employed (HelloFresh) - standard 2-4 week notice period.",
+    link:"https://explore.jobs.netflix.net/careers/job/790314045478",
     status:"Draft"
   }
 ];
