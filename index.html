@@ -205,7 +205,7 @@
 </main>
 
 <script>
-const STORAGE_KEY = "jobTrackerData_v7";
+const STORAGE_KEY = "jobTrackerData_v8";
 const STATUS_OPTIONS = ["Not Applied","Applied","Phone Screen","Interview","Offer","Rejected","Withdrawn","On Hold"];
 const CATEGORY_OPTIONS = ["Paid Media","Growth Marketing","Performance Marketing","AdTech Sales/AM"];
 const STATUS_COLORS = {
@@ -221,7 +221,6 @@ const seedPipeline = [
 ["Roku","Sales Director, Independent & Client Direct","AdTech Sales/AM","Roku Careers","New York, NY","$205,900-$227,800","https://www.weareroku.com/jobs/sales-director-independent-client-direct-new-york-united-states","2026-06-24","","Not Applied","","","Confirmed active - requires 10+ years ad sales leadership (CTV/digital video/programmatic), clears $180K bar comfortably","",""],
 ["Netflix","Senior Client Partner (Auto)","AdTech Sales/AM","Netflix Careers","New York, NY","$140K-$210K (est., comparable Senior Client Partner listing - not directly disclosed on this req)","https://explore.jobs.netflix.net/careers/job/790314045478","2026-06-24","","Not Applied","","","Confirmed active listing - salary estimated from comparable Senior Client Partner (Telco) posting, verify directly before applying","",""],
 ["Hims & Hers","Director, Paid Social Performance Marketing","Performance Marketing","Ashby/aggregators","Remote (US, NYC-eligible)","$220K-$240K","https://jobs.ashbyhq.com/hims-and-hers/628282ac-35f0-49d8-84e0-afc90bdf8d0a","2026-06-24","","Not Applied","","","Confirmed active (posted 2026-05-15) - DTC/D2C telehealth, owns paid social as largest growth channel - strong fit for HelloFresh paid social experience","",""],
-["Noom","Director of Growth Marketing, Digital","Growth Marketing","LinkedIn/Ladders (verify)","New York, NY","$200K-$250K (est., consistent across multiple sources)","https://www.linkedin.com/jobs/view/director-of-growth-marketing-digital-at-noom-inc-2412557654","2026-06-24","","Not Applied","","","D2C subscription, requires 8+ years managing multi-million dollar paid digital programs - excellent fit but unconfirmed as currently open, verify on noom.com/careers before applying","",""],
 ["Mammoth Brands","VP, Growth Marketing & Social Commerce","Growth Marketing","Greenhouse (verify)","New York, NY","$275K-$315K","https://job-boards.greenhouse.io/mammothbrands/jobs/7445254","2026-06-24","","Not Applied","","","Harry's/Flamingo/Lume/Mando parent co, requires 15+ years, owns $30M+ budget - NOT visible on current live Greenhouse board, likely closed/filled - verify before pursuing","",""],
 ].map(r => ({
   company:r[0], role:r[1], category:r[2], source:r[3], location:r[4], salary:r[5],
@@ -236,6 +235,7 @@ const seedLog = [
 ["2026-06-24","Link verification pass","Re-checked all 5 Apply Packet links after user reported 'Job not found' on most landing pages","0 added, 1 removed","Y","Pinterest confirmed active. Snap Manager Client Partner confirmed listed (Job ID Q226MCP10, no stable direct link). Google and LinkedIn direct req links were stale - swapped in live-board search link (Google) and a more recent posting (LinkedIn, unconfirmed). Headway role appears closed with no equivalent-comp replacement - removed from Pipeline and Apply Packets."],
 ["2026-06-24","Expanded company search","Trade Desk, Criteo, PubMatic, Magnite, Amazon Ads, Meta, Disney, NBCUniversal, Paramount, Roku, Netflix, Spotify, Walmart Connect, Instacart, Uber Ads - filtered for 5+ years advertising experience and $180K+ comp","2 added (Roku, Netflix)","Y","Most leads failed: dead/closed links (Walmart Connect x2, NBCU Account Director comp unconfirmed), or base comp below $180K (Meta Client Partner $107-169K, Trade Desk Lead Assoc. AD $139-165K, Paramount Sr AE $129-165K, Amazon Ads AM/AE base $103-155K). Roku Sales Director ($205,900-$227,800, 10+ yrs) and Netflix Sr Client Partner Auto (est. $140-210K, salary unconfirmed on this specific req) cleared the bar with live, confirmed-active postings."],
 ["2026-06-24","DTC/subscription/ecommerce expansion","VP/Director Growth Marketing, Performance Marketing, Paid Media at DTC/D2C/subscription/B2C companies (Future, Mammoth Brands, Ophelia, Supergoop, AG1, Hims & Hers, Noom, Burrow, etc.)","3 added (Hims & Hers, Noom, Mammoth Brands)","Y","Many specific req links found via search were already closed (Future Director of Growth, Burrow Director Performance Marketing from 2023, Supergoop/AG1/Ophelia listed roles not on current live boards). Hims & Hers Director Paid Social Performance Marketing ($220K-$240K, remote, confirmed active posted 2026-05-15) is the strongest verified match. Noom Director of Growth Marketing Digital ($200K-$250K, NY, 8+ yrs) and Mammoth Brands VP Growth Marketing & Social Commerce ($275K-$315K, NY, 15+ yrs) added but flagged unconfirmed/possibly closed - not visible on current live Greenhouse boards despite multiple aggregators showing them."],
+["2026-06-25","Link reliability fix","User reported Noom 'Director of Growth Marketing, Digital' LinkedIn link was actually ~5 years old despite appearing as a current search result","1 removed (Noom)","Y","Confirmed via LinkedIn job ID sequence analysis - Noom's job ID (2412557654) is far lower/older than a verified Feb 2026 posting's ID (4377089952). LinkedIn job permalinks remain indexed indefinitely after a role closes, so they are NOT a reliable signal of active status on their own. Removed Noom from Pipeline and Apply Packets. Updated scheduled task rules to stop treating LinkedIn job-view links as confirmation of active status - now requires checking the company's own ATS/careers page, or LinkedIn's live search results (not permalinks) to confirm freshness."],
 ].map(r=>({date:r[0],platform:r[1],terms:r[2],count:r[3],added:r[4],notes:r[5]}));
 
 const seedTargets = [
@@ -341,16 +341,6 @@ const seedApply = [
     salaryExpectation:"Targeting base in the $220K-$235K range, within the posted $220K-$240K band.",
     availability:"Currently employed (HelloFresh) - standard 2-4 week notice period.",
     link:"https://jobs.ashbyhq.com/hims-and-hers/628282ac-35f0-49d8-84e0-afc90bdf8d0a",
-    status:"Draft"
-  },
-  {
-    company:"Noom", role:"Director of Growth Marketing, Digital",
-    resumeVersion:"Base - Performance Marketing",
-    whyCompany:"Noom's D2C subscription model and multi-million dollar paid digital program mirror the budget scale and channel mix I manage at HelloFresh, and I want to bring the same test-and-learn rigor - including the incrementality testing I run today - to scaling Noom's paid search, paid social, and YouTube programs.",
-    relevantExperience:"- Own $180M+ annual paid media budget at HelloFresh across Google, Meta, TikTok - directly comparable to Noom's multi-million dollar Global Paid Digital program\n- Led Google Shopping subscription pilot: +539% YoY conversion growth, in a subscription D2C business model directly analogous to Noom's\n- Run geo-based incrementality tests to optimize spend allocation across paid search, paid social\n- Manage and mentor a 6-person team with hands-on platform expertise across the exact channels this role owns (paid search, paid social, YouTube)",
-    salaryExpectation:"Targeting base in the $210K-$230K range, within the posted/estimated $200K-$250K band.",
-    availability:"Currently employed (HelloFresh) - standard 2-4 week notice period.",
-    link:"https://www.linkedin.com/jobs/view/director-of-growth-marketing-digital-at-noom-inc-2412557654",
     status:"Draft"
   },
   {
