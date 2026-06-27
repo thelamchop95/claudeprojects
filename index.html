@@ -59,6 +59,48 @@
   .apply-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
   .copy-btn{background:none;border:1px solid var(--border);color:var(--muted);font-size:11px;padding:2px 8px;border-radius:5px;cursor:pointer;margin-left:6px;}
   .copy-btn:hover{color:var(--text);border-color:var(--accent);}
+
+  /* Kanban */
+  .kanban-board{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;}
+  .kanban-col{background:var(--panel);border:1px solid var(--border);border-radius:8px;min-width:240px;flex:1;padding:10px;}
+  .kanban-col-header{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);padding:4px 6px 10px;display:flex;justify-content:space-between;}
+  .kanban-col.drag-over{background:#1c2130;border-color:var(--accent);}
+  .kanban-card{background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:10px;margin-bottom:8px;cursor:grab;font-size:12px;}
+  .kanban-card:active{cursor:grabbing;}
+  .kanban-card .co{font-weight:700;font-size:13px;}
+  .kanban-card .role{color:#c7cbd4;margin-top:2px;}
+  .kanban-card .salary{color:var(--muted);margin-top:4px;font-size:11px;}
+  .kanban-card.dragging{opacity:0.4;}
+
+  /* Analytics */
+  .analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+  .chart-card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:16px;}
+  .chart-card h3{margin:0 0 12px;font-size:14px;}
+  .bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;}
+  .bar-label{width:140px;flex-shrink:0;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bar-track{flex:1;background:var(--panel2);border-radius:4px;height:16px;position:relative;overflow:hidden;}
+  .bar-fill{height:100%;background:var(--accent);border-radius:4px;}
+  .bar-val{width:40px;text-align:right;color:var(--text);font-weight:600;}
+  .funnel-step{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .funnel-bar{height:28px;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:4px;display:flex;align-items:center;padding-left:10px;font-size:12px;font-weight:600;color:#fff;}
+
+  /* Settings */
+  .settings-field{margin-bottom:14px;}
+  .settings-field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;}
+  .settings-field input{width:100%;max-width:480px;background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:6px;font-size:13px;}
+  .sync-status{font-size:12px;padding:6px 10px;border-radius:6px;display:inline-block;margin-top:6px;}
+  .sync-status.ok{background:#16321f;color:#2ecc71;}
+  .sync-status.err{background:#3a1d1d;color:#e74c3c;}
+  .sync-status.idle{background:var(--panel2);color:var(--muted);}
+  pre.bookmarklet-code{background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:10px;font-size:11px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;color:#9fd2ff;}
+  .import-banner{background:#16321f;border:1px solid #2ecc71;border-radius:8px;padding:14px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;}
+
+  /* History modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:100;}
+  .modal-box{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:20px;max-width:480px;width:90%;max-height:70vh;overflow-y:auto;}
+  .modal-box h3{margin:0 0 12px;}
+  .history-entry{font-size:12px;padding:6px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;}
+  .history-entry:last-child{border-bottom:none;}
 </style>
 </head>
 <body>
@@ -71,17 +113,21 @@
 <nav>
   <button data-tab="dashboard" class="active">Dashboard</button>
   <button data-tab="pipeline">Pipeline</button>
+  <button data-tab="kanban">Kanban</button>
+  <button data-tab="analytics">Analytics</button>
   <button data-tab="searchlog">Search Log</button>
   <button data-tab="targets">Target Companies</button>
   <button data-tab="contacts">Contacts</button>
   <button data-tab="resumes">Resume Versions</button>
   <button data-tab="apply">Apply Packets</button>
+  <button data-tab="settings">Settings / Sync</button>
 </nav>
 
 <main>
 
 <!-- DASHBOARD -->
 <section class="tab active" id="tab-dashboard">
+  <div id="importBannerWrap"></div>
   <div class="stats" id="dashboardStats"></div>
   <div class="card">
     <h3>How this works</h3>
@@ -149,6 +195,39 @@
   <p class="footer-note">Click any Status, Resume, Notes, Next Action, or date cell to edit. Changes save instantly to this browser's local storage.</p>
 </section>
 
+<!-- KANBAN -->
+<section class="tab" id="tab-kanban">
+  <p class="footer-note" style="margin-top:0;margin-bottom:14px;">Drag a card to a new column to change its status. Click a card to view its status history.</p>
+  <div class="kanban-board" id="kanbanBoard"></div>
+</section>
+
+<!-- ANALYTICS -->
+<section class="tab" id="tab-analytics">
+  <div class="stats" id="analyticsTopStats"></div>
+  <div class="analytics-grid">
+    <div class="chart-card">
+      <h3>Roles by Source</h3>
+      <div id="chartBySource"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Roles by Company</h3>
+      <div id="chartByCompany"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Applications per Week</h3>
+      <div id="chartByWeek"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Offer Conversion Funnel</h3>
+      <div id="chartFunnel"></div>
+    </div>
+  </div>
+  <div class="chart-card">
+    <h3>Response Time</h3>
+    <p id="responseTimeStat" class="small"></p>
+  </div>
+</section>
+
 <!-- SEARCH LOG -->
 <section class="tab" id="tab-searchlog">
   <div class="toolbar">
@@ -200,6 +279,42 @@
     <button class="btn secondary" id="addApplyBtn">+ Add Packet</button>
   </div>
   <div id="applyCards"></div>
+</section>
+
+<!-- SETTINGS / SYNC -->
+<section class="tab" id="tab-settings">
+  <div class="card">
+    <h3>Bulk Import from LinkedIn / Greenhouse</h3>
+    <p>Drag this link to your bookmarks bar. While viewing a job posting on LinkedIn or a Greenhouse job-boards page, click the bookmarklet — it reads the title/company/location off the page and opens this tracker pre-filled, ready to add with one click.</p>
+    <p><a id="bookmarkletLink" href="#" style="display:inline-block;background:var(--accent);color:#fff;padding:8px 16px;border-radius:6px;font-weight:600;text-decoration:none;" onclick="return false;">+ Add to Job Tracker</a> &nbsp;<span class="small">← drag this to your bookmarks bar</span></p>
+    <p class="small">If dragging doesn't work (some browsers block it from a generated page), copy the code below into a new bookmark's URL field manually:</p>
+    <pre class="bookmarklet-code" id="bookmarkletCode"></pre>
+  </div>
+
+  <div class="card">
+    <h3>Cloud Sync — Google Sheets</h3>
+    <p>Syncs your tracker data to a Google Sheet so it's accessible from any device/browser, not just this one. One-time setup required (you do this once, takes ~5 minutes):</p>
+    <ol style="font-size:13px;color:#c7cbd4;line-height:1.6;">
+      <li>Go to <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Google Cloud Console → Credentials</a>, create an OAuth Client ID of type "Web application."</li>
+      <li>Under "Authorized JavaScript origins," add the URL this tracker is hosted at (e.g. <code>https://thelamchop95.github.io</code>). If you're opening this as a local file, Google OAuth won't work — host it on GitHub Pages first.</li>
+      <li>Copy the Client ID into the field below.</li>
+      <li>Create a blank Google Sheet, copy its ID from the URL (the long string between <code>/d/</code> and <code>/edit</code>), paste it below.</li>
+      <li>Click Connect, then Push or Pull to sync.</li>
+    </ol>
+    <div class="settings-field">
+      <label>Google OAuth Client ID</label>
+      <input type="text" id="gClientId" placeholder="xxxxxxxx.apps.googleusercontent.com">
+    </div>
+    <div class="settings-field">
+      <label>Google Sheet ID</label>
+      <input type="text" id="gSheetId" placeholder="1aBcD...">
+    </div>
+    <button class="btn secondary" id="gConnectBtn">Connect Google Account</button>
+    <button class="btn secondary" id="gPushBtn" disabled>Push to Sheet →</button>
+    <button class="btn secondary" id="gPullBtn" disabled>← Pull from Sheet</button>
+    <div id="gSyncStatus" class="sync-status idle">Not connected</div>
+    <p class="small" style="margin-top:10px;">This stores your full tracker data as a JSON snapshot in a sheet tab called "JobTrackerData" — it's a simple two-way backup/sync, not a live spreadsheet view of individual columns. Push overwrites the sheet with your local data; Pull overwrites your local data with the sheet's. Always Push after making changes you want saved, and Pull on a new device before editing.</p>
+  </div>
 </section>
 
 </main>
@@ -399,7 +514,41 @@ function loadData(){
 }
 let data = loadData();
 if(!data.apply) data.apply = seedApply;
+if(!data.settings) data.settings = { gClientId:'', gSheetId:'', gAccessToken:'' };
+data.pipeline.forEach(row=>{
+  if(!row.history){ row.history = [{date: row.dateFound || new Date().toISOString().slice(0,10), status: row.status || 'Not Applied'}]; }
+});
 function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); renderDashboard(); }
+function changeStatus(row, newStatus){
+  if(row.status === newStatus) return;
+  row.status = newStatus;
+  if(!row.history) row.history = [];
+  row.history.push({date: new Date().toISOString().slice(0,10), status: newStatus});
+  save();
+  renderPipeline();
+}
+function showHistoryModal(row){
+  const overlay = document.createElement('div'); overlay.className='modal-overlay';
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay) overlay.remove(); });
+  const box = document.createElement('div'); box.className='modal-box';
+  const h = document.createElement('h3'); h.textContent = `${row.company} — ${row.role}`;
+  box.appendChild(h);
+  const sub = document.createElement('p'); sub.className='small'; sub.textContent='Status change history';
+  box.appendChild(sub);
+  (row.history||[]).slice().reverse().forEach(entry=>{
+    const div = document.createElement('div'); div.className='history-entry';
+    const left = document.createElement('span'); left.textContent = entry.status;
+    const right = document.createElement('span'); right.textContent = entry.date;
+    div.appendChild(left); div.appendChild(right);
+    box.appendChild(div);
+  });
+  const closeBtn = document.createElement('button'); closeBtn.className='btn secondary'; closeBtn.textContent='Close';
+  closeBtn.style.marginTop='14px';
+  closeBtn.addEventListener('click', ()=>overlay.remove());
+  box.appendChild(closeBtn);
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+}
 
 // ---- Nav ----
 document.querySelectorAll('nav button').forEach(btn=>{
@@ -473,13 +622,18 @@ function renderPipeline(){
     urlTd.appendChild(a); tr.appendChild(urlTd);
     td(row.dateFound||'');
     td(makeEditableText(row.dateApplied, v=>{row.dateApplied=v; save();}));
-    td(makeSelect(STATUS_OPTIONS, row.status, v=>{row.status=v; save();}, STATUS_COLORS));
+    td(makeSelect(STATUS_OPTIONS, row.status, v=>{changeStatus(row, v); renderKanban();}, STATUS_COLORS));
     td(makeEditableText(row.resumeVersion, v=>{row.resumeVersion=v; save();}));
     td(makeEditableText(row.contact, v=>{row.contact=v; save();}));
     td(makeEditableText(row.nextAction, v=>{row.nextAction=v; save();}));
     td(makeEditableText(row.nextActionDate, v=>{row.nextActionDate=v; save();}));
     td(makeEditableText(row.notes, v=>{row.notes=v; save();}, true));
     const delTd = document.createElement('td');
+    delTd.style.whiteSpace='nowrap';
+    const histBtn = document.createElement('button'); histBtn.textContent='🕒'; histBtn.className='btn secondary';
+    histBtn.title='View status history'; histBtn.style.padding='4px 8px'; histBtn.style.marginRight='4px';
+    histBtn.addEventListener('click', ()=>showHistoryModal(row));
+    delTd.appendChild(histBtn);
     const delBtn = document.createElement('button'); delBtn.textContent='✕'; delBtn.className='btn secondary';
     delBtn.style.padding='4px 8px';
     delBtn.addEventListener('click', ()=>{
@@ -504,9 +658,146 @@ function populateFilterOptions(){
   CATEGORY_OPTIONS.forEach(c=>{ const o=document.createElement('option'); o.value=c;o.textContent=c; fc.appendChild(o); });
 }
 
+// ---- Kanban ----
+const KANBAN_COLUMNS = ["Not Applied","Applied","Phone Screen","Interview","Offer"];
+function renderKanban(){
+  const board = document.getElementById('kanbanBoard');
+  board.innerHTML = '';
+  KANBAN_COLUMNS.forEach(status=>{
+    const col = document.createElement('div'); col.className='kanban-col';
+    col.dataset.status = status;
+    const header = document.createElement('div'); header.className='kanban-col-header';
+    const rowsInCol = data.pipeline.filter(r=>r.status===status);
+    header.innerHTML = `<span>${status}</span><span>${rowsInCol.length}</span>`;
+    col.appendChild(header);
+    rowsInCol.forEach(row=>{
+      const card = document.createElement('div'); card.className='kanban-card';
+      card.draggable = true;
+      card.dataset.id = data.pipeline.indexOf(row);
+      card.innerHTML = `<div class="co">${row.company||'(no company)'}</div><div class="role">${row.role||'(no title)'}</div><div class="salary">${row.salary||''}</div>`;
+      card.addEventListener('dragstart', (e)=>{
+        card.classList.add('dragging');
+        e.dataTransfer.setData('text/plain', card.dataset.id);
+      });
+      card.addEventListener('dragend', ()=> card.classList.remove('dragging'));
+      card.addEventListener('click', ()=> showHistoryModal(row));
+      col.appendChild(card);
+    });
+    col.addEventListener('dragover', (e)=>{ e.preventDefault(); col.classList.add('drag-over'); });
+    col.addEventListener('dragleave', ()=> col.classList.remove('drag-over'));
+    col.addEventListener('drop', (e)=>{
+      e.preventDefault();
+      col.classList.remove('drag-over');
+      const idx = parseInt(e.dataTransfer.getData('text/plain'), 10);
+      const row = data.pipeline[idx];
+      if(row) { changeStatus(row, status); renderKanban(); }
+    });
+    board.appendChild(col);
+  });
+}
+
+// ---- Analytics ----
+function barChart(container, pairs, maxOverride){
+  container.innerHTML='';
+  if(pairs.length===0){ container.innerHTML = '<p class="small">No data yet.</p>'; return; }
+  const max = maxOverride || Math.max(...pairs.map(p=>p[1]), 1);
+  pairs.forEach(([label,val])=>{
+    const row = document.createElement('div'); row.className='bar-row';
+    const lbl = document.createElement('div'); lbl.className='bar-label'; lbl.textContent=label; lbl.title=label;
+    const track = document.createElement('div'); track.className='bar-track';
+    const fill = document.createElement('div'); fill.className='bar-fill'; fill.style.width = `${Math.max((val/max)*100,2)}%`;
+    track.appendChild(fill);
+    const v = document.createElement('div'); v.className='bar-val'; v.textContent=val;
+    row.appendChild(lbl); row.appendChild(track); row.appendChild(v);
+    container.appendChild(row);
+  });
+}
+function isoWeek(dateStr){
+  const d = new Date(dateStr);
+  if(isNaN(d)) return null;
+  const onejan = new Date(d.getFullYear(),0,1);
+  const week = Math.ceil((((d - onejan) / 86400000) + onejan.getDay()+1)/7);
+  return `${d.getFullYear()}-W${String(week).padStart(2,'0')}`;
+}
+function renderAnalytics(){
+  const total = data.pipeline.length;
+  const applied = data.pipeline.filter(r=>r.status!=='Not Applied').length;
+  const offers = data.pipeline.filter(r=>r.status==='Offer').length;
+  const responded = data.pipeline.filter(r=>['Phone Screen','Interview','Offer'].includes(r.status)).length;
+  const appliedCount = data.pipeline.filter(r=>r.dateApplied).length;
+  const responseRate = appliedCount>0 ? Math.round((responded/appliedCount)*100) : 0;
+
+  const topStats = document.getElementById('analyticsTopStats');
+  topStats.innerHTML='';
+  [['Total Roles',total],['Applied',applied],['Response Rate', responseRate+'%'],['Offers',offers]].forEach(([label,n])=>{
+    const div = document.createElement('div'); div.className='stat';
+    div.innerHTML = `<div class="n">${n}</div><div class="l">${label}</div>`;
+    topStats.appendChild(div);
+  });
+
+  // by source
+  const bySource = {};
+  data.pipeline.forEach(r=>{ const s = r.source||'Unknown'; bySource[s]=(bySource[s]||0)+1; });
+  barChart(document.getElementById('chartBySource'), Object.entries(bySource).sort((a,b)=>b[1]-a[1]));
+
+  // by company
+  const byCompany = {};
+  data.pipeline.forEach(r=>{ const c = r.company||'Unknown'; byCompany[c]=(byCompany[c]||0)+1; });
+  barChart(document.getElementById('chartByCompany'), Object.entries(byCompany).sort((a,b)=>b[1]-a[1]).slice(0,10));
+
+  // applications per week (based on dateApplied, falling back to dateFound for context)
+  const byWeek = {};
+  data.pipeline.forEach(r=>{
+    const d = r.dateApplied || null;
+    if(!d) return;
+    const wk = isoWeek(d);
+    if(wk) byWeek[wk] = (byWeek[wk]||0)+1;
+  });
+  const weekPairs = Object.entries(byWeek).sort((a,b)=> a[0]<b[0]?-1:1);
+  barChart(document.getElementById('chartByWeek'), weekPairs.length ? weekPairs : [['No applications logged yet',0]]);
+
+  // funnel
+  const funnelEl = document.getElementById('chartFunnel');
+  funnelEl.innerHTML='';
+  const funnelStages = ['Applied','Phone Screen','Interview','Offer'];
+  const funnelCounts = funnelStages.map(s=>{
+    if(s==='Applied') return data.pipeline.filter(r=>r.status!=='Not Applied').length;
+    return data.pipeline.filter(r=>r.status===s).length;
+  });
+  const funnelMax = Math.max(...funnelCounts,1);
+  funnelStages.forEach((s,i)=>{
+    const wrap = document.createElement('div'); wrap.className='funnel-step';
+    const bar = document.createElement('div'); bar.className='funnel-bar';
+    bar.style.width = `${Math.max((funnelCounts[i]/funnelMax)*100,8)}%`;
+    bar.textContent = `${s}: ${funnelCounts[i]}`;
+    wrap.appendChild(bar);
+    funnelEl.appendChild(wrap);
+  });
+
+  // response time
+  const respTimes = [];
+  data.pipeline.forEach(r=>{
+    if(r.dateApplied && r.history){
+      const respEntry = r.history.find(h=>['Phone Screen','Interview','Offer'].includes(h.status));
+      if(respEntry){
+        const days = Math.round((new Date(respEntry.date) - new Date(r.dateApplied)) / 86400000);
+        if(!isNaN(days) && days>=0) respTimes.push(days);
+      }
+    }
+  });
+  const respStat = document.getElementById('responseTimeStat');
+  if(respTimes.length){
+    const avg = (respTimes.reduce((a,b)=>a+b,0)/respTimes.length).toFixed(1);
+    respStat.textContent = `Average days from application to first response: ${avg} days (across ${respTimes.length} role${respTimes.length===1?'':'s'} with a logged response).`;
+  } else {
+    respStat.textContent = 'No response-time data yet — this fills in automatically as you move roles to Phone Screen/Interview/Offer with dates logged.';
+  }
+}
+
 document.getElementById('addRowBtn').addEventListener('click', ()=>{
-  data.pipeline.unshift({company:'',role:'',category:'',source:'',location:'',salary:'',url:'',dateFound:new Date().toISOString().slice(0,10),dateApplied:'',status:'Not Applied',resumeVersion:'',contact:'',nextAction:'',nextActionDate:'',notes:''});
-  save(); renderPipeline();
+  const today = new Date().toISOString().slice(0,10);
+  data.pipeline.unshift({company:'',role:'',category:'',source:'',location:'',salary:'',url:'',dateFound:today,dateApplied:'',status:'Not Applied',resumeVersion:'',contact:'',nextAction:'',nextActionDate:'',notes:'',history:[{date:today,status:'Not Applied'}]});
+  save(); renderPipeline(); renderKanban();
 });
 
 document.getElementById('exportBtn').addEventListener('click', ()=>{
@@ -714,7 +1005,7 @@ function renderDashboard(){
 
 function renderAll(){
   populateFilterOptionsOnce();
-  renderPipeline(); renderLog(); renderTargets(); renderContacts(); renderResumes(); renderApply(); renderDashboard();
+  renderPipeline(); renderLog(); renderTargets(); renderContacts(); renderResumes(); renderApply(); renderKanban(); renderAnalytics(); renderDashboard();
 }
 let filterOptionsPopulated=false;
 function populateFilterOptionsOnce(){
@@ -722,6 +1013,165 @@ function populateFilterOptionsOnce(){
   populateFilterOptions();
   filterOptionsPopulated=true;
 }
+
+// ---- Bulk import bookmarklet ----
+function buildBookmarkletCode(){
+  const base = window.location.origin + window.location.pathname;
+  const fn = function(){
+    function pick(selectors){
+      for(const sel of selectors){
+        const el = document.querySelector(sel);
+        if(el && el.textContent.trim()) return el.textContent.trim();
+      }
+      return '';
+    }
+    var title = pick(['h1.job-details-jobs-unified-top-card__job-title','h1.t-24','.job-details-jobs-unified-top-card__job-title-link','h1[class*="job-title"]','.app-title','h1']);
+    var company = pick(['.job-details-jobs-unified-top-card__company-name a','.job-details-jobs-unified-top-card__company-name','a[data-tracking-control-name="public_jobs_topcard-org-name"]','.company-name','[class*="company"]']);
+    var location = pick(['.job-details-jobs-unified-top-card__bullet','.jobs-unified-top-card__bullet','.location']);
+    var url = window.location.href;
+    var params = new URLSearchParams({importTitle:title, importCompany:company, importLocation:location, importUrl:url});
+    window.open('TRACKER_URL_PLACEHOLDER?'+params.toString(), '_blank');
+  };
+  let code = fn.toString().replace('TRACKER_URL_PLACEHOLDER', base);
+  return `javascript:(${code})();`;
+}
+(function setupBookmarklet(){
+  const code = buildBookmarkletCode();
+  const link = document.getElementById('bookmarkletLink');
+  const pre = document.getElementById('bookmarkletCode');
+  if(link){ link.setAttribute('href', code); }
+  if(pre){ pre.textContent = code; }
+})();
+
+// ---- Handle import from bookmarklet (URL params) ----
+(function handleImportParams(){
+  const params = new URLSearchParams(window.location.search);
+  if(!params.has('importTitle') && !params.has('importCompany') && !params.has('importUrl')) return;
+  const title = params.get('importTitle') || '';
+  const company = params.get('importCompany') || '';
+  const location = params.get('importLocation') || '';
+  const url = params.get('importUrl') || '';
+  const wrap = document.getElementById('importBannerWrap');
+  const banner = document.createElement('div'); banner.className='import-banner';
+  const left = document.createElement('div');
+  left.innerHTML = `<b>Import from bookmarklet:</b> ${company || '(unknown company)'} — ${title || '(unknown title)'} <span class="small">${location||''}</span>`;
+  const right = document.createElement('div');
+  const addBtn = document.createElement('button'); addBtn.className='btn'; addBtn.textContent='Add to Pipeline';
+  addBtn.addEventListener('click', ()=>{
+    const today = new Date().toISOString().slice(0,10);
+    data.pipeline.unshift({company, role:title, category:'', source:'Bookmarklet import', location, salary:'', url, dateFound:today, dateApplied:'', status:'Not Applied', resumeVersion:'', contact:'', nextAction:'Research salary/fit', nextActionDate:'', notes:'', history:[{date:today,status:'Not Applied'}]});
+    save(); renderPipeline(); renderKanban(); renderAnalytics();
+    banner.remove();
+    history.replaceState({}, '', window.location.pathname);
+    document.querySelector('nav button[data-tab="pipeline"]').click();
+  });
+  const dismissBtn = document.createElement('button'); dismissBtn.className='btn secondary'; dismissBtn.textContent='Dismiss';
+  dismissBtn.style.marginLeft='8px';
+  dismissBtn.addEventListener('click', ()=>{ banner.remove(); history.replaceState({}, '', window.location.pathname); });
+  right.appendChild(addBtn); right.appendChild(dismissBtn);
+  banner.appendChild(left); banner.appendChild(right);
+  wrap.appendChild(banner);
+})();
+
+// ---- Google Sheets sync ----
+const gClientIdInput = document.getElementById('gClientId');
+const gSheetIdInput = document.getElementById('gSheetId');
+if(gClientIdInput) gClientIdInput.value = data.settings.gClientId || '';
+if(gSheetIdInput) gSheetIdInput.value = data.settings.gSheetId || '';
+let gTokenClient = null;
+function setSyncStatus(msg, kind){
+  const el = document.getElementById('gSyncStatus');
+  if(!el) return;
+  el.textContent = msg;
+  el.className = 'sync-status ' + (kind||'idle');
+}
+function loadGsiScript(cb){
+  if(window.google && window.google.accounts){ cb(); return; }
+  const s = document.createElement('script');
+  s.src = 'https://accounts.google.com/gsi/client';
+  s.onload = cb;
+  s.onerror = ()=> setSyncStatus('Failed to load Google sign-in script (check internet connection).', 'err');
+  document.head.appendChild(s);
+}
+const gConnectBtn = document.getElementById('gConnectBtn');
+if(gConnectBtn){
+  gConnectBtn.addEventListener('click', ()=>{
+    const clientId = gClientIdInput.value.trim();
+    if(!clientId){ setSyncStatus('Enter your Google OAuth Client ID first.', 'err'); return; }
+    data.settings.gClientId = clientId;
+    data.settings.gSheetId = gSheetIdInput.value.trim();
+    save();
+    setSyncStatus('Loading Google sign-in...', 'idle');
+    loadGsiScript(()=>{
+      gTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: 'https://www.googleapis.com/auth/spreadsheets',
+        callback: (resp)=>{
+          if(resp.error){ setSyncStatus('Connection failed: ' + resp.error, 'err'); return; }
+          data.settings.gAccessToken = resp.access_token;
+          save();
+          setSyncStatus('Connected ✓', 'ok');
+          document.getElementById('gPushBtn').disabled = false;
+          document.getElementById('gPullBtn').disabled = false;
+        }
+      });
+      gTokenClient.requestAccessToken();
+    });
+  });
+}
+async function sheetsApi(method, path, body){
+  const token = data.settings.gAccessToken;
+  const sheetId = gSheetIdInput.value.trim();
+  if(!token) throw new Error('Not connected');
+  if(!sheetId) throw new Error('Missing Sheet ID');
+  const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}${path}`, {
+    method, headers: {'Authorization':'Bearer '+token, 'Content-Type':'application/json'},
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if(!res.ok){ const t = await res.text(); throw new Error(`${res.status}: ${t.slice(0,200)}`); }
+  return res.json();
+}
+async function ensureSheetTabExists(){
+  const meta = await sheetsApi('GET', '');
+  const exists = (meta.sheets||[]).some(s=>s.properties.title === 'JobTrackerData');
+  if(!exists){
+    await sheetsApi('POST', ':batchUpdate', {requests:[{addSheet:{properties:{title:'JobTrackerData'}}}]});
+  }
+}
+const gPushBtn = document.getElementById('gPushBtn');
+if(gPushBtn){
+  gPushBtn.addEventListener('click', async ()=>{
+    setSyncStatus('Pushing...', 'idle');
+    try{
+      data.settings.gSheetId = gSheetIdInput.value.trim();
+      save();
+      await ensureSheetTabExists();
+      const json = JSON.stringify(data);
+      await sheetsApi('PUT', '/values/JobTrackerData!A1?valueInputOption=RAW', { values: [[json]] });
+      setSyncStatus(`Pushed ✓ (${new Date().toLocaleTimeString()})`, 'ok');
+    }catch(e){ setSyncStatus('Push failed: '+e.message, 'err'); }
+  });
+}
+const gPullBtn = document.getElementById('gPullBtn');
+if(gPullBtn){
+  gPullBtn.addEventListener('click', async ()=>{
+    setSyncStatus('Pulling...', 'idle');
+    try{
+      data.settings.gSheetId = gSheetIdInput.value.trim();
+      save();
+      const res = await sheetsApi('GET', '/values/JobTrackerData!A1');
+      const raw = res.values && res.values[0] && res.values[0][0];
+      if(!raw){ setSyncStatus('Sheet is empty - nothing to pull. Push first from another device.', 'err'); return; }
+      const pulled = JSON.parse(raw);
+      if(!confirm('This will overwrite your local data with the version from Google Sheets. Continue?')) return;
+      data = pulled;
+      if(!data.settings) data.settings = { gClientId: clientIdInputValue(), gSheetId: gSheetIdInput.value.trim(), gAccessToken: '' };
+      save(); renderAll();
+      setSyncStatus(`Pulled ✓ (${new Date().toLocaleTimeString()})`, 'ok');
+    }catch(e){ setSyncStatus('Pull failed: '+e.message, 'err'); }
+  });
+}
+function clientIdInputValue(){ return gClientIdInput ? gClientIdInput.value.trim() : ''; }
 
 renderAll();
 </script>
