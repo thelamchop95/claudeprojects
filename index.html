@@ -205,7 +205,7 @@
 </main>
 
 <script>
-const STORAGE_KEY = "jobTrackerData_v8";
+const STORAGE_KEY = "jobTrackerData_v9";
 const STATUS_OPTIONS = ["Not Applied","Applied","Phone Screen","Interview","Offer","Rejected","Withdrawn","On Hold"];
 const CATEGORY_OPTIONS = ["Paid Media","Growth Marketing","Performance Marketing","AdTech Sales/AM"];
 const STATUS_COLORS = {
@@ -222,6 +222,8 @@ const seedPipeline = [
 ["Netflix","Senior Client Partner (Auto)","AdTech Sales/AM","Netflix Careers","New York, NY","$140K-$210K (est., comparable Senior Client Partner listing - not directly disclosed on this req)","https://explore.jobs.netflix.net/careers/job/790314045478","2026-06-24","","Not Applied","","","Confirmed active listing - salary estimated from comparable Senior Client Partner (Telco) posting, verify directly before applying","",""],
 ["Hims & Hers","Director, Paid Social Performance Marketing","Performance Marketing","Ashby/aggregators","Remote (US, NYC-eligible)","$220K-$240K","https://jobs.ashbyhq.com/hims-and-hers/628282ac-35f0-49d8-84e0-afc90bdf8d0a","2026-06-24","","Not Applied","","","Confirmed active (posted 2026-05-15) - DTC/D2C telehealth, owns paid social as largest growth channel - strong fit for HelloFresh paid social experience","",""],
 ["Mammoth Brands","VP, Growth Marketing & Social Commerce","Growth Marketing","Greenhouse (verify)","New York, NY","$275K-$315K","https://job-boards.greenhouse.io/mammothbrands/jobs/7445254","2026-06-24","","Not Applied","","","Harry's/Flamingo/Lume/Mando parent co, requires 15+ years, owns $30M+ budget - NOT visible on current live Greenhouse board, likely closed/filled - verify before pursuing","",""],
+["Pinterest","Performance Solutions Lead","AdTech Sales/AM","Gmail saved job (LinkedIn)","New York, NY","$120,321-$247,718","https://www.pinterestcareers.com/jobs/7963305/performance-solutions-lead/","2026-06-27","","Not Applied","","","From your own LinkedIn saved jobs - requires 8+ years performance marketing/digital media strategy, CTV experience a plus - strong fit","",""],
+["Google","Global Product Lead, Display and YouTube","AdTech Sales/AM","Gmail saved job (LinkedIn)","New York, NY (also SF/Mountain View)","$147K-$216K","https://www.google.com/about/careers/applications/jobs/results/138101359252513478-global-product-lead-display-and-youtube","2026-06-27","","Not Applied","","","From your own LinkedIn saved jobs - requires 6+ years advertising/martech/product management, cross-functional product strategy role","",""],
 ].map(r => ({
   company:r[0], role:r[1], category:r[2], source:r[3], location:r[4], salary:r[5],
   url:r[6], dateFound:r[7], dateApplied:r[8], status:r[9], resumeVersion:r[10],
@@ -236,6 +238,7 @@ const seedLog = [
 ["2026-06-24","Expanded company search","Trade Desk, Criteo, PubMatic, Magnite, Amazon Ads, Meta, Disney, NBCUniversal, Paramount, Roku, Netflix, Spotify, Walmart Connect, Instacart, Uber Ads - filtered for 5+ years advertising experience and $180K+ comp","2 added (Roku, Netflix)","Y","Most leads failed: dead/closed links (Walmart Connect x2, NBCU Account Director comp unconfirmed), or base comp below $180K (Meta Client Partner $107-169K, Trade Desk Lead Assoc. AD $139-165K, Paramount Sr AE $129-165K, Amazon Ads AM/AE base $103-155K). Roku Sales Director ($205,900-$227,800, 10+ yrs) and Netflix Sr Client Partner Auto (est. $140-210K, salary unconfirmed on this specific req) cleared the bar with live, confirmed-active postings."],
 ["2026-06-24","DTC/subscription/ecommerce expansion","VP/Director Growth Marketing, Performance Marketing, Paid Media at DTC/D2C/subscription/B2C companies (Future, Mammoth Brands, Ophelia, Supergoop, AG1, Hims & Hers, Noom, Burrow, etc.)","3 added (Hims & Hers, Noom, Mammoth Brands)","Y","Many specific req links found via search were already closed (Future Director of Growth, Burrow Director Performance Marketing from 2023, Supergoop/AG1/Ophelia listed roles not on current live boards). Hims & Hers Director Paid Social Performance Marketing ($220K-$240K, remote, confirmed active posted 2026-05-15) is the strongest verified match. Noom Director of Growth Marketing Digital ($200K-$250K, NY, 8+ yrs) and Mammoth Brands VP Growth Marketing & Social Commerce ($275K-$315K, NY, 15+ yrs) added but flagged unconfirmed/possibly closed - not visible on current live Greenhouse boards despite multiple aggregators showing them."],
 ["2026-06-25","Link reliability fix","User reported Noom 'Director of Growth Marketing, Digital' LinkedIn link was actually ~5 years old despite appearing as a current search result","1 removed (Noom)","Y","Confirmed via LinkedIn job ID sequence analysis - Noom's job ID (2412557654) is far lower/older than a verified Feb 2026 posting's ID (4377089952). LinkedIn job permalinks remain indexed indefinitely after a role closes, so they are NOT a reliable signal of active status on their own. Removed Noom from Pipeline and Apply Packets. Updated scheduled task rules to stop treating LinkedIn job-view links as confirmation of active status - now requires checking the company's own ATS/careers page, or LinkedIn's live search results (not permalinks) to confirm freshness."],
+["2026-06-27","Gmail saved-jobs import","Connected Gmail (jobs-noreply@linkedin.com saved-job reminders, jobs-listings@linkedin.com job alert digests) and pulled Alex's actual LinkedIn saved jobs","2 added (Pinterest, Google), 3 rejected","Y","Checked 5 saved jobs from his real LinkedIn account: Pinterest Performance Solutions Lead ($120K-$248K, 8+ yrs) and Google Global Product Lead Display/YouTube ($147K-$216K, 6+ yrs) qualify. Bloomingdale's Director Strategy ($125K flat, confirmed via posting), Google Marketing Manager Grow with Google ($100K-$163K), and Reddit Senior CAM Global Strategic Accounts (comp unconfirmed, link redirected to generic board) did not clear the $180K bar or couldn't be confirmed. This is now a recurring daily check via the scheduled task using the Gmail connector."],
 ].map(r=>({date:r[0],platform:r[1],terms:r[2],count:r[3],added:r[4],notes:r[5]}));
 
 const seedTargets = [
@@ -351,6 +354,26 @@ const seedApply = [
     salaryExpectation:"This posting's $275K-$315K band is well above my current comp - if pursuing, be prepared to discuss the experience-level gap (role asks for 15+ years; I have ~9) directly with the recruiter early.",
     availability:"Currently employed (HelloFresh) - standard 2-4 week notice period.",
     link:"https://job-boards.greenhouse.io/mammothbrands/jobs/7445254",
+    status:"Draft"
+  },
+  {
+    company:"Pinterest", role:"Performance Solutions Lead",
+    resumeVersion:"AdTech Sales/AM variant",
+    whyCompany:"This role sits at the intersection of performance marketing and platform enablement, which mirrors the work I already do at HelloFresh leading incrementality testing and pushing platform adoption (e.g. the Shopping subscription pilot) to drive measurable advertiser outcomes.",
+    relevantExperience:"- Led Google Shopping subscription pilot adoption internally: +539% YoY conversion growth - directly analogous to driving advertiser adoption of new products\n- Run geo-based incrementality tests to validate spend - core to a performance solutions/enablement mandate\n- $180M+ annual paid media budget ownership at HelloFresh across Google, Meta, TikTok\n- Cross-channel platform fluency (Google Ads, DV360, Meta, TikTok, GA, Tableau) relevant to advising advertisers on platform best practices",
+    salaryExpectation:"Targeting base in the $200K-$220K range, within the posted $120,321-$247,718 NY band.",
+    availability:"Currently employed (HelloFresh) - standard 2-4 week notice period.",
+    link:"https://www.pinterestcareers.com/jobs/7963305/performance-solutions-lead/",
+    status:"Draft"
+  },
+  {
+    company:"Google", role:"Global Product Lead, Display and YouTube",
+    resumeVersion:"AdTech Sales/AM variant",
+    whyCompany:"This role bridges product strategy and advertiser-facing execution for Display and YouTube - two channels I manage directly at HelloFresh - and I want to bring my hands-on understanding of how advertisers actually use these products into a product leadership capacity.",
+    relevantExperience:"- $180M+ annual paid media budget at HelloFresh, with YouTube/Display as core channels\n- Led Google Shopping subscription pilot (+539% YoY conversion growth) - direct experience translating product capability into advertiser outcomes\n- Run geo-based incrementality tests, relevant to product strategy and measurement\n- Cross-functional team management (mentor 6 team members) relevant to working with Product/Engineering stakeholders",
+    salaryExpectation:"Targeting base in the $190K-$210K range, within the posted $147K-$216K band.",
+    availability:"Currently employed (HelloFresh) - standard 2-4 week notice period.",
+    link:"https://www.google.com/about/careers/applications/jobs/results/138101359252513478-global-product-lead-display-and-youtube",
     status:"Draft"
   }
 ];
